@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Bot,
   Brain,
   Check,
   ChevronDown,
@@ -16,7 +15,6 @@ import {
   LogIn,
   LogOut,
   RefreshCcw,
-  Sparkles,
   Trash2,
   TriangleAlert,
 } from 'lucide-react';
@@ -47,7 +45,6 @@ interface AgentViewProps {
   history: HistoryRecord[];
   camera: SonyCameraSpec;
   gear: UserGear;
-  onJumpToLiveShoot: () => void;
 }
 
 const MODE_TABS: {
@@ -140,12 +137,11 @@ export const AgentView: React.FC<AgentViewProps> = ({
   history,
   camera,
   gear,
-  onJumpToLiveShoot,
 }) => {
   const [config, setConfig] = useState<AIPluginConfig>(() => loadAIPluginConfig());
   const [coachMemory, setCoachMemory] = useState<CoachMemoryEntry[]>(() => loadCoachMemory());
   const [showSecret, setShowSecret] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(() => !isAIConnectionReady(loadAIPluginConfig()));
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState<string | null>(() => loadCoachMemory()[0]?.reportText ?? null);
   const [error, setError] = useState<string | null>(null);
@@ -171,6 +167,7 @@ export const AgentView: React.FC<AgentViewProps> = ({
   }
 
   function switchMode(mode: AIConnectionMode) {
+    setShowSecret(false);
     updateConfig({
       mode,
       enabled: mode === 'local' ? true : config.enabled,
@@ -208,7 +205,8 @@ export const AgentView: React.FC<AgentViewProps> = ({
     try {
       await navigator.clipboard.writeText(prompt);
     } catch {
-      // Clipboard fallback ignored if blocked
+      setError('Allow clipboard access to copy your coaching brief.');
+      return;
     }
     setCopiedApp(name);
     window.setTimeout(() => setCopiedApp(null), 3200);
@@ -219,66 +217,17 @@ export const AgentView: React.FC<AgentViewProps> = ({
   const connectedCount = countConnectedProviders(config);
   const activeModeMeta = MODE_TABS.find((t) => t.mode === config.mode) ?? MODE_TABS[0];
   const activeModel = getActiveModelName(config);
-  const maturityPct = Math.min(100, Math.round(model.totalSessionsLearned * 8 + model.totalFeedbackUpdates * 14));
 
   return (
-    <div className="space-y-4">
-      {/* Hero */}
-      <section className="glass-panel rounded-[28px] p-5 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#E56A43] via-[#D04868] to-[#5B46B3] text-white flex items-center justify-center shadow-md shrink-0">
-              <Bot strokeWidth={1.75} className="w-6 h-6" />
-            </div>
-            <div>
-              <h2 className="font-serif-display text-2xl font-semibold text-[#171514]">
-                AI Photography Coach Plugin
-              </h2>
-              <p className="text-sm text-[#4C4943] mt-0.5">
-                Connect one or all providers simultaneously — your 12D optical weights, portfolio history, gear bag, and prior coaching takeaways stay on-device and transfer cleanly across any model you choose.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onJumpToLiveShoot}
-            className="self-start sm:self-auto px-4 py-2 rounded-full bg-gradient-to-r from-[#E56A43] to-[#5B46B3] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ios-press shadow-sm shrink-0"
-          >
-            <Sparkles strokeWidth={1.75} className="w-3.5 h-3.5" />
-            Live Shoot
-          </button>
-        </div>
-
-        {/* Status tiles */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
-          <div className="rounded-2xl p-3.5 bg-gradient-to-br from-[#EFEAFF]/90 to-[#F9F6FF]/80 border border-white/85">
-            <div className="text-xs font-medium text-[#4A369C]">Active route</div>
-            <div className="text-sm font-bold text-[#171514] mt-0.5">{activeModeMeta.label}</div>
-            <div className="text-[11px] text-[#4C4943] truncate">{activeModel}</div>
-          </div>
-          <div className="rounded-2xl p-3.5 bg-gradient-to-br from-[#FFE8DE]/90 to-[#FFF5F0]/80 border border-white/85">
-            <div className="text-xs font-medium text-[#A33D1E]">Model maturity</div>
-            <div className="text-2xl font-bold text-[#171514] mt-0.5">{maturityPct}%</div>
-          </div>
-          <div className="rounded-2xl p-3.5 bg-gradient-to-br from-[#D9F4EB]/90 to-[#EEFBF6]/80 border border-white/85">
-            <div className="text-xs font-medium text-[#156E4C]">Saved providers</div>
-            <div className="text-2xl font-bold text-[#171514] mt-0.5">{connectedCount}</div>
-          </div>
-          <div className="rounded-2xl p-3.5 bg-gradient-to-br from-[#DDF3F5]/90 to-[#F0FAFB]/80 border border-white/85">
-            <div className="text-xs font-medium text-[#0E6B6B]">Shared coach logs</div>
-            <div className="text-2xl font-bold text-[#171514] mt-0.5">{coachMemory.length}</div>
-          </div>
-        </div>
-      </section>
-
-      {/* Zero-API-Key Option: Use Your Existing Paid Consumer Subscription */}
+    <div className="space-y-4 coaching">
+      {/* External chat apps only receive text pasted by the user. */}
       <section className="glass-panel rounded-[28px] p-5 space-y-3">
         <div>
           <h3 className="font-serif-display text-lg font-semibold text-[#171514]">
-            Already pay for Claude Pro, ChatGPT Plus, or Gemini?
+            Use your favorite chat app
           </h3>
           <p className="text-xs text-[#4C4943] mt-0.5">
-            Copies your 12D weights, {camera.shortName} specs, owned gear bag, shoot metadata, and prior coaching takeaways (zero photos) and opens your subscription app directly — $0 API cost.
+            Copy a brief with your {camera.shortName} settings, shoot history{config.includeGearContext ? ', gear' : ''} and previous coaching notes. Paste it into a chat for advice. No photos are included.
           </p>
         </div>
 
@@ -292,8 +241,8 @@ export const AgentView: React.FC<AgentViewProps> = ({
               key={app.name}
               type="button"
               onClick={() => void launchExistingSubscription(app.name, app.url)}
-              className="px-4 py-2 rounded-full text-xs font-bold text-white inline-flex items-center gap-1.5 cursor-pointer ios-press shadow-xs"
-              style={{ backgroundColor: app.color }}
+              className="provider-btn ios-press"
+              style={{ borderColor: app.color }}
             >
               {copiedApp === app.name ? (
                 <>
@@ -323,12 +272,13 @@ export const AgentView: React.FC<AgentViewProps> = ({
       <section className="glass-panel rounded-[28px] overflow-hidden">
         <button
           type="button"
+          aria-expanded={settingsOpen}
           onClick={() => setSettingsOpen((o) => !o)}
           className="w-full px-5 py-3.5 flex items-center justify-between cursor-pointer"
         >
           <div className="flex items-center gap-2">
             <Brain strokeWidth={1.8} className="w-4 h-4 text-[#5B46B3]" />
-            <span className="text-[14px] font-bold text-[#171514]">In-App AI Plugin Connection</span>
+            <span className="text-[14px] font-bold text-[#171514]">Coach connection</span>
             {ready && (
               <span className="px-2 py-0.5 rounded-full bg-[#D9F4EB] text-[#156E4C] text-[10px] font-bold">
                 Connected
@@ -373,7 +323,7 @@ export const AgentView: React.FC<AgentViewProps> = ({
             {config.mode === 'openrouter' && (
               <div className="space-y-3 p-3.5 rounded-2xl bg-white/65 border border-white/90">
                 <p className="text-xs text-[#4C4943] leading-relaxed">
-                  Sign in once with OpenRouter (OAuth PKCE — zero key copying). Access free frontier models (DeepSeek R1, Llama 3.3) or ultra-low-cost Gemini 2.5 Flash & Claude Sonnet (~$0.001/report).
+                  Connect OpenRouter to generate reports. Availability and fees depend on your model and account.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -399,13 +349,13 @@ export const AgentView: React.FC<AgentViewProps> = ({
                       className="px-4 py-2 rounded-full bg-gradient-to-r from-[#5B46B3] to-[#E56A43] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer ios-press shadow-sm"
                     >
                       <LogIn strokeWidth={2} className="w-3.5 h-3.5" />
-                      Sign in with OpenRouter (No Key Copy)
+                      Sign in with OpenRouter
                     </button>
                   )}
                 </div>
 
                 <label className="gear-label">
-                  Frontier Model
+                  Model
                   <select
                     className="gear-input cursor-pointer"
                     value={config.openrouterModel}
@@ -425,7 +375,7 @@ export const AgentView: React.FC<AgentViewProps> = ({
             {config.mode === 'subscription' && (
               <div className="space-y-3 p-3.5 rounded-2xl bg-white/65 border border-white/90">
                 <p className="text-xs text-[#4C4943] leading-relaxed">
-                  For subscribed OpticSense Pass members (Apple StoreKit / Stripe / Cloudflare Worker). Deploy <code className="font-semibold">workers/ai-subscription-gateway.ts</code> to serve low-cost frontier models with zero API keys on-device.
+                  Use the gateway address and access token supplied by your subscription provider.
                 </p>
 
                 <label className="gear-label">
@@ -450,6 +400,7 @@ export const AgentView: React.FC<AgentViewProps> = ({
                     />
                     <button
                       type="button"
+                      aria-label={showSecret ? 'Hide token' : 'Show token'}
                       onClick={() => setShowSecret((s) => !s)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6760] cursor-pointer"
                     >
@@ -518,7 +469,7 @@ export const AgentView: React.FC<AgentViewProps> = ({
                       <button
                         key={p}
                         type="button"
-                        onClick={() => updateConfig({ provider: p })}
+                        onClick={() => { setShowSecret(false); updateConfig({ provider: p }); }}
                         className={`py-2 px-2 rounded-xl text-xs font-bold border cursor-pointer ios-press inline-flex items-center justify-center gap-1.5 ${
                           selected ? 'text-white' : 'bg-white/75 border-white/90 text-[#4C4943]'
                         }`}
@@ -573,12 +524,14 @@ export const AgentView: React.FC<AgentViewProps> = ({
                     <input
                       type={showSecret ? 'text' : 'password'}
                       className="gear-input w-full pr-10 tabular-nums"
+                      aria-label="Provider API key"
                       value={config.byokKeys[config.provider]}
                       onChange={(e) => updateByokKey(config.provider, e.target.value)}
                       placeholder={`Paste ${BYOK_PROVIDER_META[config.provider].label} key (saved independently)`}
                     />
                     <button
                       type="button"
+                      aria-label={showSecret ? 'Hide API key' : 'Show API key'}
                       onClick={() => setShowSecret((s) => !s)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B6760] cursor-pointer"
                     >
@@ -614,7 +567,7 @@ export const AgentView: React.FC<AgentViewProps> = ({
         )}
       </section>
 
-      {/* Personalized Coaching Report + Shared Cross-Provider Memory */}
+      {/* Coaching report + Shared Cross-Provider Memory */}
       <section className="glass-panel rounded-[28px] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -622,7 +575,8 @@ export const AgentView: React.FC<AgentViewProps> = ({
               Personalized Coaching Report
             </h3>
             <p className="text-xs text-[#4C4943] mt-0.5">
-              Injects your 12D weights, {camera.shortName}, gear bag, shoot history, and {coachMemory.length} prior coaching takeaway{coachMemory.length === 1 ? '' : 's'} into whichever model is selected.
+              {ready ? `${activeModeMeta.label} · ${activeModel} · ${connectedCount} connected` :
+                'Choose a connection to generate a report in OpticSense.'} Your selected model receives the brief when you generate a report.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -630,6 +584,7 @@ export const AgentView: React.FC<AgentViewProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  if (!window.confirm('Delete all saved coaching reports?')) return;
                   clearCoachMemory();
                   setCoachMemory([]);
                   setReport(null);

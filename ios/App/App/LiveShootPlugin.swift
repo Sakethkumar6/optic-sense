@@ -119,8 +119,9 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
 
     @objc func stop(_ call: CAPPluginCall) {
         dataQueue.async {
-            if self.recordState != .idle {
+            if self.recordState == .armed || self.recordState == .recording {
                 self.writer?.cancelWriting()
+                self.cleanupRecordFile()
                 self.resetRecordingState()
             }
         }

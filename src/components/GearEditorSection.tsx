@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useState } from 'react';
+import { Sheet as ModalShell } from './Sheet';
 import {
   Camera,
   CircleDot,
@@ -9,7 +9,6 @@ import {
   Pencil,
   Plus,
   Trash2,
-  X,
 } from 'lucide-react';
 import type {
   AccessoryKind,
@@ -107,6 +106,7 @@ function LensModal({
 }) {
   const [form, setForm] = useState(initial);
   const isZoom = form.kind === 'zoom';
+  const [error, setError] = useState('');
 
   const f = (k: keyof LensFormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((p) => ({ ...p, [k]: e.target.type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value }));
@@ -114,7 +114,11 @@ function LensModal({
   function handleSave() {
     const fl = Number(form.focalLengthMm);
     const ap = Number(form.maxAperture);
-    if (!fl || !ap || !form.name) return;
+    if (!form.name.trim() || fl < 8 || fl > 600 || ap < 0.9 || ap > 11 ||
+        (isZoom && (Number(form.zoomMaxMm) < fl || Number(form.zoomMaxMm) > 600))) {
+      setError('Enter a name, a focal length from 8–600 mm and an aperture from f/0.9–11. For a zoom, enter both ends in order.');
+      return;
+    }
     onSave({
       name: form.name,
       brand: form.brand,
@@ -128,7 +132,8 @@ function LensModal({
   }
 
   return (
-    <ModalShell title="Add / Edit Lens" onClose={onClose}>
+    <ModalShell title="Lens details" onClose={onClose}>
+      {error && <p role="alert" className="form-error">{error}</p>}
       <label className="gear-label">Lens Name
         <input className="gear-input" value={form.name} onChange={f('name')} placeholder="e.g. Sony FE 85mm f/1.8" />
       </label>
@@ -196,11 +201,22 @@ function emptyFilterForm(): FilterFormState {
 
 function FilterModal({ onSave, onClose }: { onSave: (f: Omit<UserFilter, 'id'>) => void; onClose: () => void }) {
   const [form, setForm] = useState(emptyFilterForm());
+  const [error, setError] = useState('');
   const f = (k: keyof FilterFormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((p) => ({ ...p, [k]: e.target.value }));
 
   function handleSave() {
-    if (!form.name) return;
+    const diameter = Number(form.diameterMm);
+    const low = Number(form.variableNdMinStops);
+    const high = Number(form.variableNdMaxStops);
+    if (!form.name.trim() || (form.diameterMm && (diameter < 37 || diameter > 150))) {
+      setError('Enter a name and, if known, a diameter from 37 to 150 mm.');
+      return;
+    }
+    if (form.kind === 'Variable-ND' && (low < 1 || low > 10 || high > 12 || high <= low)) {
+      setError('Enter a minimum of 1–10 stops and a higher maximum up to 12 stops.');
+      return;
+    }
     onSave({
       name: form.name,
       kind: form.kind,
@@ -214,7 +230,8 @@ function FilterModal({ onSave, onClose }: { onSave: (f: Omit<UserFilter, 'id'>) 
   const ND_STOPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   return (
-    <ModalShell title="Add Filter" onClose={onClose}>
+    <ModalShell title="Add filter" onClose={onClose}>
+      {error && <p role="alert" className="form-error">{error}</p>}
       <label className="gear-label">Filter name
         <input className="gear-input" value={form.name} onChange={f('name')} placeholder="e.g. Tiffen ND64" />
       </label>
@@ -297,66 +314,31 @@ function AccessoryModal({ onSave, onClose }: { onSave: (a: Omit<UserAccessory, '
         <button onClick={onClose} className="gear-btn-secondary">Cancel</button>
         <button
           onClick={() => {
-            if (!name) return;
+            if (!name.trim()) return;
             onSave({ kind, name, tcMultiplier: kind === 'teleconverter' ? Number(tcMultiplier) : undefined });
           }}
           className="gear-btn-primary"
+          disabled={!name.trim()}
         >Save accessory</button>
       </div>
     </ModalShell>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Reusable modal shell
-// ---------------------------------------------------------------------------
-
-function ModalShell({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
-  const modalNode = (
-    <div
-      className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center bg-[#17151E]/45 backdrop-blur-sm p-3 sm:p-4"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="w-full max-w-md max-h-[85vh] overflow-y-auto liquid-glass-sheet rounded-t-[28px] sm:rounded-[28px] shadow-2xl p-5 pb-[calc(20px+env(safe-area-inset-bottom,0px))] sm:pb-5 space-y-3.5 animate-ios-sheet sm:animate-ios-popover">
-        <div className="flex items-center justify-between">
-          <h3 className="font-serif-display text-lg font-semibold text-[#171514]">{title}</h3>
-          <button type="button" onClick={onClose} aria-label="Close modal" className="p-1.5 rounded-full hover:bg-black/8 cursor-pointer ios-press">
-            <X strokeWidth={2} className="w-4 h-4 text-[#4C4943]" />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-
-  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
-}
-
-// ---------------------------------------------------------------------------
 // Row item
 // ---------------------------------------------------------------------------
 
 function GearRow({ label, onEdit, onDelete }: { label: React.ReactNode; onEdit?: () => void; onDelete: () => void }) {
   return (
     <div className="flex items-center justify-between gap-2 py-2.5 border-b border-black/6 last:border-0">
-      <span className="text-sm text-[#171514] min-w-0 truncate">{label}</span>
+      <span className="text-sm text-[#171514] min-w-0 break-words">{label}</span>
       <div className="flex items-center gap-1 shrink-0">
         {onEdit && (
-          <button onClick={onEdit} className="p-1.5 rounded-xl hover:bg-[#EFEAFF] cursor-pointer">
+          <button aria-label="Edit lens" onClick={onEdit} className="p-1.5 rounded-xl hover:bg-[#EFEAFF] cursor-pointer">
             <Pencil strokeWidth={1.8} className="w-3.5 h-3.5 text-[#5B46B3]" />
           </button>
         )}
-        <button onClick={onDelete} className="p-1.5 rounded-xl hover:bg-[#FFE8DE] cursor-pointer">
+        <button aria-label="Remove gear item" onClick={() => { if (window.confirm("Remove this item from your gear?")) onDelete(); }} className="p-1.5 rounded-xl hover:bg-[#FFE8DE] cursor-pointer">
           <Trash2 strokeWidth={1.8} className="w-3.5 h-3.5 text-[#B84220]" />
         </button>
       </div>
@@ -451,11 +433,11 @@ export const GearEditorSection: React.FC<GearEditorSectionProps> = ({ gear, onGe
               <Package strokeWidth={1.8} className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="font-serif-display text-xl font-semibold text-[#171514]">My Gear Bag</h2>
+              <h2 className="font-serif-display text-xl font-semibold text-[#171514]">My gear</h2>
               <p className="text-xs text-[#4C4943]">
                 {totalItems > 0
-                  ? `${gear.lenses.length} lens${gear.lenses.length !== 1 ? 'es' : ''} · ${gear.filters.length} filter${gear.filters.length !== 1 ? 's' : ''} · ${gear.accessories.length} accessor${gear.accessories.length !== 1 ? 'ies' : 'y'} — Live Shoot recommendations adapt to what you carry`
-                  : 'Add your lenses, filters & accessories — the advisor snaps to gear you actually own'}
+                  ? `${gear.lenses.length} lens${gear.lenses.length !== 1 ? 'es' : ''} · ${gear.filters.length} filter${gear.filters.length !== 1 ? 's' : ''} · ${gear.accessories.length} accessor${gear.accessories.length !== 1 ? 'ies' : 'y'}`
+                  : 'Add your kit to tailor Live recommendations.'}
               </p>
             </div>
           </div>
@@ -470,7 +452,7 @@ export const GearEditorSection: React.FC<GearEditorSectionProps> = ({ gear, onGe
             onAdd={() => { setEditingLens(null); setOpenModal('lens'); }}
           />
           {gear.lenses.length === 0 ? (
-            <p className="text-xs text-[#6B6760] py-2">No lenses added yet. The advisor assumes any focal length is available.</p>
+            <p className="text-xs text-[#6B6760] py-2">Add a lens to limit suggestions to its focal range.</p>
           ) : (
             gear.lenses.map((l) => (
               <GearRow
@@ -492,7 +474,7 @@ export const GearEditorSection: React.FC<GearEditorSectionProps> = ({ gear, onGe
             onAdd={() => setOpenModal('filter')}
           />
           {gear.filters.length === 0 ? (
-            <p className="text-xs text-[#6B6760] py-2">No filters added. Add your ND / CPL filters to get gear-aware ND recommendations.</p>
+            <p className="text-xs text-[#6B6760] py-2">Add a filter for more precise exposure suggestions.</p>
           ) : (
             gear.filters.map((f) => (
               <GearRow
@@ -513,7 +495,7 @@ export const GearEditorSection: React.FC<GearEditorSectionProps> = ({ gear, onGe
             onAdd={() => setOpenModal('accessory')}
           />
           {gear.accessories.length === 0 ? (
-            <p className="text-xs text-[#6B6760] py-2">No accessories. Add your tripod to unlock long-exposure waterfall & astro recommendations.</p>
+            <p className="text-xs text-[#6B6760] py-2">Add a tripod for long exposures.</p>
           ) : (
             gear.accessories.map((a) => (
               <GearRow

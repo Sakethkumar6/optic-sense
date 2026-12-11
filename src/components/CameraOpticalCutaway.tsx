@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { CameraSettings, OpticalTelemetry, SonyCameraSpec } from '../types/camera';
 import { formatAperture, formatDistance, formatShutter } from '../utils/optics';
 
@@ -17,6 +17,26 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
   highlightPart = 'overview',
   shutterPulseKey,
 }) => {
+  // SVG animation ignores CSS animation-duration. Only mount the moving
+  // elements while the diagram is visible and motion is enabled.
+  const diagram = useRef<SVGSVGElement>(null);
+  const [animate, setAnimate] = useState(false);
+  useEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    const update = () => setAnimate(visible && !motion.matches);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+    if (diagram.current) observer.observe(diagram.current);
+    motion.addEventListener('change', update);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener('change', update);
+    };
+  }, []);
+
   const irisOpenness = useMemo(() => {
     const minLog = Math.log2(0.5);
     const maxLog = Math.log2(32);
@@ -82,7 +102,7 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
     highlightPart === part || highlightPart === 'overview' || highlightPart === 'triangle';
 
   return (
-    <div className="glass-panel rounded-[28px] overflow-hidden">
+    <div className="rounded-[var(--radius)] overflow-hidden">
       <div className="px-5 py-3.5 border-b border-black/8 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span
@@ -95,7 +115,7 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
             }}
           />
           <h2 className="text-[14.5px] font-bold text-[#171514]">
-            Live optical path — {camera.name}
+            Optical path · {camera.name}
           </h2>
         </div>
         <div className="text-xs tabular-nums font-medium text-[#4C4943]">
@@ -107,7 +127,7 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
       <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
         {/* Side Cross-Section Optical Path SVG */}
         <div className="lg:col-span-7 relative rounded-2xl bg-gradient-to-br from-white/80 via-[#FFF8F2]/75 to-[#F3EEFF]/80 border border-white/90 p-2.5 shadow-inner">
-          <svg viewBox="0 0 540 185" className="w-full h-auto block" role="img" aria-label="Camera optical path cutaway">
+          <svg ref={diagram} viewBox="0 0 540 185" className="w-full h-auto block" role="img" aria-label="Camera optical path cutaway">
             <defs>
               <linearGradient id="prismLightCone" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stopColor="#F4B24E" stopOpacity={beamOpacity * 0.62} />
@@ -186,7 +206,7 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
             />
 
             {/* Animated Traveling Chromatic Photons */}
-            {[
+            {animate && [
               { idx: 0, fill: '#FFD27F' },
               { idx: 1, fill: '#FF8A65' },
               { idx: 2, fill: '#B39DDB' },
@@ -253,7 +273,7 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
             {/* Shutter Curtain Track */}
             <g>
               <rect x="406" y="42" width="6" height="100" rx="2" fill="#231F30" stroke="#625A7A" strokeWidth="1" />
-              {shutterPulseKey > 0 && (
+              {animate && shutterPulseKey > 0 && (
                 <rect
                   key={shutterPulseKey}
                   x="406"
@@ -372,7 +392,7 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
         {/* Front-On 9-Blade Aperture Iris + Sensor Size Comparator */}
         <div className="lg:col-span-5 grid grid-cols-2 gap-3">
           <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#FFF0E8]/90 to-[#FFE6EE]/75 border border-white/90 flex flex-col items-center justify-between">
-            <div className="w-full flex items-center justify-between text-xs font-bold text-[#171514]">
+            <div className="w-full flex flex-wrap items-center justify-between text-xs font-bold text-[#171514]">
               <span>Aperture iris</span>
               <span className="tabular-nums text-[#B84220]">{formatAperture(settings.aperture)}</span>
             </div>
@@ -452,7 +472,7 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
             </svg>
 
             <div className="text-xs font-semibold text-center text-[#156E4C] leading-tight">
-              IBIS: {camera.ibisStops > 0 ? `${camera.ibisStops} stops` : 'None'}
+              {settings.ibisEnabled ? `${camera.ibisStops}-stop IBIS` : camera.ibisStops ? 'IBIS off' : 'No IBIS'}
             </div>
           </div>
         </div>

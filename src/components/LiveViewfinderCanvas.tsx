@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type {
   CameraSettings,
   OpticalTelemetry,
@@ -79,7 +79,9 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
 
     // Keep latest props in a ref so the single 60fps rAF loop never restarts or leaks!
     const stateRef = useRef({ camera, scenario, settings, telemetry, onHistogramUpdate });
-    stateRef.current = { camera, scenario, settings, telemetry, onHistogramUpdate };
+    useLayoutEffect(() => {
+      stateRef.current = { camera, scenario, settings, telemetry, onHistogramUpdate };
+    }, [camera, scenario, settings, telemetry, onHistogramUpdate]);
 
     const wbTint = useMemo(
       () => computeWhiteBalanceTint(settings.whiteBalanceK, scenario.ambientKelvin),

@@ -213,15 +213,26 @@ export function createInitialModel(): SelfLearningModelState {
   };
 }
 
+function isFeatureVector(value: unknown): value is number[] {
+  return Array.isArray(value) && value.length === 12 && value.every(Number.isFinite);
+}
+
 export function loadLearningModel(): SelfLearningModelState {
   try {
     const raw = localStorage.getItem(MODEL_KEY);
     if (!raw) return createInitialModel();
     const parsed = JSON.parse(raw) as Partial<SelfLearningModelState>;
-    if (!Array.isArray(parsed.wAperture) || parsed.wAperture.length !== 12) {
+    const model = { ...createInitialModel(), ...parsed };
+    if (![model.wAperture, model.wShutter, model.wEv, model.wWb].every(isFeatureVector) ||
+        ![model.totalFeedbackUpdates, model.totalSessionsLearned, model.totalProbesAnalyzed].every(Number.isFinite) ||
+        !Array.isArray(model.memory) ||
+        !Object.keys(SCENE_DIMENSION_META).every(key => Number.isFinite(model.sceneCalibration?.[key as SceneDimension]))) {
       return createInitialModel();
     }
-    return { ...createInitialModel(), ...parsed };
+    model.memory = model.memory.filter(entry => isFeatureVector(entry?.features) &&
+      [entry.apertureDeltaStops, entry.shutterDeltaStops, entry.evDeltaStops, entry.wbDeltaK].every(Number.isFinite)
+    ).slice(0, 120);
+    return model;
   } catch {
     return createInitialModel();
   }
@@ -240,7 +251,18 @@ export function loadHistoryRecords(): HistoryRecord[] {
     const raw = localStorage.getItem(HISTORY_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!Array.isArray(parsed)) return [];
+    // Keep valid shoots accessible if a single entry is incomplete or obsolete.
+    return parsed.filter((item: HistoryRecord) => {
+      const rec = item?.recommendation;
+      return typeof item?.id === 'string' && Number.isFinite(item.createdAtMs) &&
+        (item.mode === 'photo' || item.mode === 'video') && typeof item.cameraId === 'string' &&
+        typeof item.cameraName === 'string' && item.phoneReadings && Array.isArray(item.zoomsUsed) &&
+        Array.isArray(rec?.probes) && isFeatureVector(rec.featureVector) &&
+        Array.isArray(rec.dominantDimensions) && rec.dominantDimensions.every(d =>
+          d && Object.hasOwn(SCENE_DIMENSION_META, d.key) && Number.isFinite(d.pct)
+        );
+    }).slice(0, 60);
   } catch {
     return [];
   }

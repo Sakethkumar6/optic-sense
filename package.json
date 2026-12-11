@@ -1,20 +1,21 @@
 {
   "name": "optic-sense",
   "private": true,
-  "version": "0.0.0",
+  "version": "3.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:ui": "npm run build && node scripts/check-ui.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^9.2.0",
     "@capacitor/haptics": "^9.0.0",
     "@capacitor/ios": "^9.2.0",
     "@capacitor/status-bar": "^9.0.2",
-    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource-variable/inter": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "lucide-react": "^1.90.0",
     "react": "^19.3.1",
@@ -28,6 +29,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
+    "playwright": "^1.66.0",
     "sharp": "^0.35.6",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"

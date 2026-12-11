@@ -68,6 +68,7 @@ export function parseShutterInput(raw: string, minSec: number, maxSec: number): 
   const cleaned = raw.trim().toLowerCase().replace(/s$/g, '').replace(/\s+/g, '');
   if (!cleaned) return null;
   let val: number;
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)(?:\/(?:\d+(?:\.\d*)?|\.\d+))?$/.test(cleaned)) return null;
   if (cleaned.includes('/')) {
     const [numStr, denStr] = cleaned.split('/');
     const num = Number(numStr);

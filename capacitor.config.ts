@@ -4,11 +4,11 @@ const config: CapacitorConfig = {
   appId: 'com.sakethkumar.opticsense',
   appName: 'OpticSense',
   webDir: 'dist',
-  backgroundColor: '#FAF9F5',
+  backgroundColor: '#101114',
   ios: {
     contentInset: 'never',
     scrollEnabled: true,
-    backgroundColor: '#FAF9F5',
+    backgroundColor: '#101114',
     preferredContentMode: 'mobile',
   },
 };

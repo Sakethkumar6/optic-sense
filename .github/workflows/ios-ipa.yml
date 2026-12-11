@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Release tag to publish (e.g. v2.0.0)'
+        description: 'Existing tag to publish for this commit, or leave blank for an artifact only'
         required: false
-        default: 'v2.0.0'
+        type: string
 
 permissions:
   contents: write
@@ -64,6 +64,8 @@ jobs:
           find ipa_stage -name '._*' -delete
           # Ad-hoc sign so TrollStore works directly and AltStore/SideStore/Sideloadly can re-sign cleanly
           codesign --force --deep --sign - ipa_stage/Payload/OpticSense.app
+          codesign --verify --deep --strict ipa_stage/Payload/OpticSense.app
+          test -s ipa_stage/Payload/OpticSense.app/public/index.html
           cd ipa_stage
           zip -qry ../OpticSense-iOS.ipa Payload
           cd ..
@@ -77,35 +79,14 @@ jobs:
           retention-days: 90
 
       - name: Publish GitHub Release with sideloadable IPA
+        if: github.ref_type == 'tag' || inputs.release_tag != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}
         run: |
-          TAG="${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v3.0.0' }}"
-          NOTES=$(cat <<'EOF'
-          ## OpticSense v3.0.0 — Chromatic iOS 27 Liquid Glass & Self-Learning Multi-Shot Studio (iOS IPA)
-
-          Extreme colorful **Claude × iOS 27 Liquid Glass** optical studio and native iPhone app built for **Sony E-Mount cameras** (defaulting to **Sony α6700**).
-
-          ### What’s New in v3.0.0
-          - **Light, Dark & Pure `#000000` Super AMOLED Dark Mode + Liquid Glass Overhaul**: Switch effortlessly between vibrant chromatic Light mode, Twilight Dark mode, and true `#000000` Super AMOLED OLED Black mode, paired with a floating 3-tab Liquid Glass bottom dock (`Journey · History · AI Brain`) and detached circular `Live` orb.
-          - **Streamlined `Journey` + Owned Gear Bag (`My Gear Bag`)**: Focused active Sony body spotlight (`α6700` default, switch across all 10 Sony E-Mount cameras from the top-right dropdown), live interactive optical cutaway & 9-blade iris, continuous smooth dials (`0` to max with tap-to-type exact numeric input), and your personal Lenses / Filters / Accessories bag.
-          - **Gear-Aware Multi-Shot, Multi-Zoom Live Shoot (Ephemeral RAM-Only Privacy)**: Automatically senses multi-label real-world scene mixes (People, Night, Nature/Hills, Water, Wildlife, Indoor) across `3–5` dynamic zoom probes (`0.5×`–`3×`) via `AVFoundation` + `Apple Vision`, snaps focal length/aperture/ND/tripod recommendations to gear you actually carry (including automatic fast-prime upgrades), and discards probe frames from RAM immediately — **zero photos stored anywhere**.
-          - **On-Device Self-Learning Optical Model + Shared-Memory Multi-Provider AI Coach (`AI Brain`)**: Evolves locally with 12D Online SGD weights + k-NN shot memory, and connects to 1-Click OpenRouter OAuth, a Managed Subscription Pass gateway, free local Ollama, direct Claude/Gemini/OpenAI keys (saved independently), or 1-tap handoff to your existing Claude Pro / ChatGPT Plus / Gemini subscription — carrying forward your full portfolio, weights, gear bag, and prior coaching takeaways across providers with zero wipe.
-
-          ### How to Sideload on iPhone
-          Download **`OpticSense-iOS.ipa`** below and install using any standard iOS sideloader:
-          - **AltStore / SideStore**: Open the `.ipa` on iPhone → Share to AltStore / SideStore → Install.
-          - **Sideloadly (Windows / Mac)**: Connect iPhone via USB → drag `OpticSense-iOS.ipa` into Sideloadly → click **Start**.
-          - **TrollStore**: Open `OpticSense-iOS.ipa` directly in TrollStore.
-          - *(First launch with free Apple ID: go to **Settings → General → VPN & Device Management** and trust your developer profile.)*
-          EOF
-          )
-
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" OpticSense-iOS.ipa --clobber
-            gh release edit "$TAG" --notes "$NOTES"
-          else
-            gh release create "$TAG" OpticSense-iOS.ipa \
-              --title "OpticSense $TAG — iOS Sideloadable IPA" \
-              --notes "$NOTES"
-          fi
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([+-][a-zA-Z0-9.-]+)?$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "$TAG" OpticSense-iOS.ipa --verify-tag \
+            --title "OpticSense $TAG — iOS Sideloadable IPA" \
+            --notes-file RELEASE_NOTES.md
