@@ -18,18 +18,18 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
   shutterPulseKey,
 }) => {
   const irisOpenness = useMemo(() => {
-    const minLog = Math.log2(1.4);
-    const maxLog = Math.log2(22);
-    const curLog = Math.log2(Math.max(1.4, Math.min(22, settings.aperture)));
-    return 1 - ((curLog - minLog) / (maxLog - minLog)) * 0.84;
+    const minLog = Math.log2(0.5);
+    const maxLog = Math.log2(32);
+    const curLog = Math.log2(Math.max(0.5, Math.min(32, settings.aperture)));
+    return 1 - ((curLog - minLog) / (maxLog - minLog)) * 0.88;
   }, [settings.aperture]);
 
   const incomingRayYOffset = useMemo(() => {
     const norm = Math.min(
       1,
-      Math.max(0, (Math.log2(settings.focalLengthMm) - Math.log2(14)) / (Math.log2(300) - Math.log2(14)))
+      Math.max(0, (Math.log2(settings.focalLengthMm) - Math.log2(10)) / (Math.log2(600) - Math.log2(10)))
     );
-    return 56 - norm * 42;
+    return 56 - norm * 44;
   }, [settings.focalLengthMm]);
 
   const focusShiftX = useMemo(() => {
@@ -82,8 +82,8 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
     highlightPart === part || highlightPart === 'overview' || highlightPart === 'triangle';
 
   return (
-    <div className="bg-white rounded-[22px] border border-[#E6E3DA] shadow-[0_2px_12px_rgba(20,20,19,0.04)] overflow-hidden">
-      <div className="px-4 py-2.5 bg-[#FAF9F5] border-b border-[#EAE7DF] flex flex-wrap items-center justify-between gap-2">
+    <div className="liquid-glass-card rounded-[24px] overflow-hidden">
+      <div className="px-4 py-2.5 bg-white/45 border-b border-white/75 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="inline-flex h-2 w-2 rounded-full bg-[#D97757]" />
           <span className="text-xs font-semibold tracking-wide uppercase text-[#141413]">

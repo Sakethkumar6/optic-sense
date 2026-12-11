@@ -39,21 +39,59 @@ export const ISO_STOPS = [
 export const FOCAL_LENGTHS = [14, 16, 24, 35, 50, 70, 85, 105, 135, 200, 300];
 
 export function formatShutter(sec: number): string {
-  if (sec >= 1) {
-    return `${sec % 1 === 0 ? sec.toFixed(0) : sec.toFixed(1)}s`;
+  const safe = Math.max(1 / 80000, Math.min(30, sec));
+  if (safe >= 1) {
+    return `${Math.abs(safe - Math.round(safe)) < 0.05 ? Math.round(safe) : safe.toFixed(1)}s`;
   }
-  const denom = Math.round(1 / sec);
+  if (safe >= 0.35) {
+    return `${safe.toFixed(1)}s`;
+  }
+  const denom = Math.max(2, Math.round(1 / safe));
   return `1/${denom}`;
 }
 
 export function formatAperture(f: number): string {
-  return `f/${f >= 10 ? f.toFixed(0) : f.toFixed(1)}`;
+  const safe = Math.max(0.5, Math.min(32, f));
+  if (safe < 1) return `f/${safe.toFixed(2)}`;
+  if (safe >= 10) return `f/${Math.abs(safe - Math.round(safe)) < 0.05 ? Math.round(safe) : safe.toFixed(1)}`;
+  return `f/${safe.toFixed(1)}`;
 }
 
 export function formatDistance(m: number): string {
   if (!Number.isFinite(m) || m >= 55) return '∞';
   if (m < 10) return `${m.toFixed(1)}m`;
   return `${Math.round(m)}m`;
+}
+
+/** Parses direct user text input like "1/320", "0.5s", "2.5", "15" into seconds */
+export function parseShutterInput(raw: string, minSec: number, maxSec: number): number | null {
+  const cleaned = raw.trim().toLowerCase().replace(/s$/g, '').replace(/\s+/g, '');
+  if (!cleaned) return null;
+  let val: number;
+  if (cleaned.includes('/')) {
+    const [numStr, denStr] = cleaned.split('/');
+    const num = Number(numStr);
+    const den = Number(denStr);
+    if (!Number.isFinite(num) || !Number.isFinite(den) || den <= 0) return null;
+    val = num / den;
+  } else {
+    val = Number(cleaned);
+  }
+  if (!Number.isFinite(val)) return null;
+  return Math.max(minSec, Math.min(maxSec, val <= 0 ? minSec : val));
+}
+
+export function getFastestShutterSeconds(
+  camera: SonyCameraSpec,
+  shutterType: CameraSettings['shutterType']
+): number {
+  const maxDenom =
+    camera.hasGlobalShutter
+      ? camera.maxElecShutterDenom
+      : shutterType === 'mechanical' && camera.maxMechShutterDenom > 0
+      ? camera.maxMechShutterDenom
+      : camera.maxElecShutterDenom;
+  return 1 / Math.max(1000, maxDenom);
 }
 
 export function getAllowedShutters(camera: SonyCameraSpec, shutterType: CameraSettings['shutterType']): number[] {
@@ -84,15 +122,22 @@ export function clampSettingsToCamera(settings: CameraSettings, camera: SonyCame
     shutterType = 'mechanical';
   }
 
-  const allowedShutters = getAllowedShutters(camera, shutterType);
-  const fastest = allowedShutters[allowedShutters.length - 1];
-  const shutterSeconds = settings.shutterSeconds < fastest ? fastest : settings.shutterSeconds;
+  const fastest = getFastestShutterSeconds(camera, shutterType);
+  const shutterSeconds = Math.min(30, Math.max(fastest, settings.shutterSeconds));
+  const aperture = Math.min(32, Math.max(0.5, settings.aperture));
+  const focalLengthMm = Math.min(600, Math.max(10, settings.focalLengthMm));
+  const focusDistanceM = Math.min(60, Math.max(0.3, settings.focusDistanceM));
+  const whiteBalanceK = Math.min(10000, Math.max(2000, settings.whiteBalanceK));
 
-  const iso = Math.min(camera.nativeIsoMax, Math.max(camera.nativeIsoMin, settings.iso));
+  const iso = Math.round(Math.min(camera.nativeIsoMax, Math.max(Math.min(50, camera.nativeIsoMin), settings.iso)));
   const ibisEnabled = camera.ibisStops > 0 ? settings.ibisEnabled : false;
 
   return {
     ...settings,
+    aperture,
+    focalLengthMm,
+    focusDistanceM,
+    whiteBalanceK,
     shutterType,
     shutterSeconds,
     iso,

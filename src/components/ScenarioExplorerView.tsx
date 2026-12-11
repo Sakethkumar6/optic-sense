@@ -100,8 +100,8 @@ export const ScenarioExplorerView: React.FC<ScenarioExplorerViewProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Warm Editorial Banner */}
-      <div className="bg-white rounded-[24px] border border-[#E6E3DA] p-5 shadow-[0_2px_12px_rgba(20,20,19,0.04)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Warm Liquid Glass Editorial Banner */}
+      <div className="liquid-glass-card rounded-[26px] p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FDF3EE] text-[#9E482B] text-xs font-semibold mb-2">
             <Trophy className="w-3.5 h-3.5" />
@@ -148,9 +148,9 @@ export const ScenarioExplorerView: React.FC<ScenarioExplorerViewProps> = ({
         ))}
       </div>
 
-      {/* 12 Scenario Cards Grid */}
+      {/* 12 Scenario Cards Grid with Staggered iOS Spring Rise */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {filtered.map((scen) => {
+        {filtered.map((scen, idx) => {
           const Icon = getScenarioIcon(scen.id);
           const isDone = completedScenarios.includes(scen.id);
           const isCurrent = activeScenarioId === scen.id;
@@ -158,8 +158,9 @@ export const ScenarioExplorerView: React.FC<ScenarioExplorerViewProps> = ({
           return (
             <div
               key={scen.id}
-              className={`bg-white rounded-[24px] border transition-all overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_rgba(20,20,19,0.04)] hover:shadow-[0_10px_28px_rgba(20,20,19,0.08)] ${
-                isCurrent ? 'border-[#D97757] ring-2 ring-[#D97757]/15' : 'border-[#E6E3DA]'
+              style={{ animationDelay: `${Math.min(idx * 35, 280)}ms` }}
+              className={`liquid-glass-card rounded-[26px] transition-all overflow-hidden flex flex-col justify-between animate-ios-card hover:shadow-[0_14px_34px_rgba(20,20,19,0.09)] ${
+                isCurrent ? 'ring-2 ring-[#D97757]/35' : ''
               }`}
             >
               <div>

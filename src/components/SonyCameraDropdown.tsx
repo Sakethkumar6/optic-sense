@@ -241,7 +241,7 @@ export const SonyCameraDropdown: React.FC<SonyCameraDropdownProps> = ({
               ref={sheetRef}
               role="listbox"
               aria-label="Select Sony E-Mount Camera"
-              className="fixed left-0 right-0 bottom-0 sm:left-auto sm:bottom-auto sm:right-4 sm:top-[66px] w-full sm:w-[min(390px,calc(100vw-32px))] max-h-[80vh] sm:max-h-[min(560px,calc(100vh-88px))] overflow-y-auto rounded-t-[28px] sm:rounded-[22px] bg-white border border-[#E6E3DA] shadow-[0_20px_50px_rgba(20,20,19,0.22)] z-[60] p-2.5 pb-[calc(18px+env(safe-area-inset-bottom,0px))] sm:pb-2.5 animate-ios-sheet"
+              className="fixed left-0 right-0 bottom-0 sm:left-auto sm:bottom-auto sm:right-4 sm:top-[66px] w-full sm:w-[min(390px,calc(100vw-32px))] max-h-[80vh] sm:max-h-[min(560px,calc(100vh-88px))] overflow-y-auto rounded-t-[28px] sm:rounded-[24px] liquid-glass-sheet z-[60] p-2.5 pb-[calc(18px+env(safe-area-inset-bottom,0px))] sm:pb-2.5 animate-ios-sheet"
             >
               <div className="pt-1 pb-2 flex justify-center sm:hidden">
                 <div className="w-10 h-1 rounded-full bg-[#D6D2C6]" />

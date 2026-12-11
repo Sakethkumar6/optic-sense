@@ -34,7 +34,7 @@ export const HistogramMeter: React.FC<HistogramMeterProps> = ({ histogram, telem
   const isModerate = Math.abs(telemetry.exposureDiffEV) > 0.7 && Math.abs(telemetry.exposureDiffEV) <= 1.6;
 
   return (
-    <div className="bg-white rounded-[22px] border border-[#E6E3DA] p-3.5 shadow-[0_2px_10px_rgba(20,20,19,0.04)] flex flex-col gap-3">
+    <div className="liquid-glass-card rounded-[24px] p-3.5 flex flex-col gap-3">
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-xs font-semibold text-[#141413]">Live Light Meter</span>

@@ -24,7 +24,7 @@ export const PhotoFilmstrip: React.FC<PhotoFilmstripProps> = ({ shots, onClearSh
 
   return (
     <>
-      <div className="bg-white rounded-[22px] border border-[#E6E3DA] p-3.5 shadow-[0_2px_10px_rgba(20,20,19,0.04)]">
+      <div className="liquid-glass-card rounded-[24px] p-3.5">
         <div className="flex items-center justify-between mb-2.5">
           <div className="flex items-center gap-2">
             <Camera className="w-4 h-4 text-[#D97757]" />
@@ -95,7 +95,7 @@ export const PhotoFilmstrip: React.FC<PhotoFilmstripProps> = ({ shots, onClearSh
           onClick={() => setInspectShot(null)}
         >
           <div
-            className="bg-[#FAF9F5] rounded-t-[28px] sm:rounded-[28px] max-w-2xl w-full overflow-hidden shadow-2xl border border-[#E6E3DA] animate-ios-sheet"
+            className="liquid-glass-sheet rounded-t-[28px] sm:rounded-[28px] max-w-2xl w-full overflow-hidden animate-ios-sheet"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="pt-2.5 pb-1 flex justify-center sm:hidden">

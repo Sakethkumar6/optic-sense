@@ -323,14 +323,10 @@ export function App() {
   const isLiveDarkGlass = activeTab === 'live';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F5] text-[#141413]">
-      {/* Compact iOS 26 Liquid Glass Top Header */}
+    <div className="min-h-screen flex flex-col claude-ambient-canvas text-[#141413]">
+      {/* Compact iOS 26/27 Liquid Glass Top Header */}
       <header
-        className={`sticky top-0 z-40 transition-colors duration-300 border-b ${
-          isLiveDarkGlass
-            ? 'bg-[#FAF9F5]/78 backdrop-blur-2xl border-[#E6E3DA]/80'
-            : 'bg-[#FAF9F5]/72 backdrop-blur-2xl border-[#E6E3DA]/75'
-        }`}
+        className="sticky top-0 z-40 liquid-glass-header transition-all duration-300"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="max-w-[1360px] mx-auto px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2.5">
@@ -400,9 +396,9 @@ export function App() {
         {(activeTab === 'guided' || activeTab === 'lab') && (
           <>
             {activeTab === 'guided' && (
-              <section className="bg-white rounded-[24px] border border-[#E6E3DA] shadow-[0_2px_12px_rgba(20,20,19,0.04)] overflow-hidden">
+              <section className="liquid-glass-card rounded-[26px] overflow-hidden">
                 {/* Horizontal iOS 9-Step Pill Stepper */}
-                <div className="px-3.5 py-2.5 bg-[#FAF9F5] border-b border-[#EAE7DF] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <div className="px-3.5 py-2.5 bg-white/45 border-b border-white/75 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                   {GUIDED_LESSONS.map((lesson, idx) => {
                     const isCurrent = idx === lessonIndex;
                     const isDone = completedLessons.includes(lesson.id);
@@ -564,8 +560,8 @@ export function App() {
 
             {/* CAMERA LAB HEADER */}
             {activeTab === 'lab' && (
-              <section className="bg-white rounded-[24px] border border-[#E6E3DA] shadow-[0_2px_12px_rgba(20,20,19,0.04)] overflow-hidden">
-                <div className="px-3.5 py-2.5 bg-[#FAF9F5] border-b border-[#EAE7DF] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <section className="liquid-glass-card rounded-[26px] overflow-hidden">
+                <div className="px-3.5 py-2.5 bg-white/45 border-b border-white/75 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                   {SCENARIOS.map((sc) => {
                     const active = sc.id === scenario.id;
                     const done = completedScenarios.includes(sc.id);

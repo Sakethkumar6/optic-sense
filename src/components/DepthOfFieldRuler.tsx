@@ -37,7 +37,7 @@ export const DepthOfFieldRuler: React.FC<DepthOfFieldRulerProps> = ({
   const ticks = [1, 2, 4, 8, 16, 32, 60];
 
   return (
-    <div className="bg-white rounded-[22px] border border-[#E6E3DA] px-4 py-3 shadow-[0_2px_10px_rgba(20,20,19,0.04)]">
+    <div className="liquid-glass-card rounded-[24px] px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-[#3D7A5A]" />

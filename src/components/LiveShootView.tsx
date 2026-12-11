@@ -24,6 +24,7 @@ import {
   type VideoFps,
 } from '../utils/liveShootAdvisor';
 import { formatAperture, formatShutter } from '../utils/optics';
+import { LiquidGlassSegmented } from './LiquidGlassSegmented';
 import {
   AlertCircle,
   Camera,
@@ -788,36 +789,23 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
             </div>
           </div>
 
-          {/* Shutter Row: Balanced 3-Column iPhone Controls (perfect circular shutter on every screen width!) */}
+          {/* Shutter Row: Balanced 3-Column iOS 26/27 Liquid Glass Controls */}
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-1">
-            {/* Left: iOS Segmented Control Photo | Video */}
-            <div className="justify-self-start flex items-center bg-[#141413]/80 backdrop-blur-md p-1 rounded-full border border-white/15">
-              <button
-                type="button"
-                disabled={isRecording}
-                onClick={() => void handleModeSwitch('photo')}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${
-                  shootMode === 'photo'
-                    ? 'bg-[#FAF9F5] text-[#141413] shadow-xs'
-                    : 'text-[#FAF9F5]/80 hover:text-white'
-                }`}
-              >
-                <Camera className="w-3.5 h-3.5 shrink-0" />
-                Photo
-              </button>
-              <button
-                type="button"
-                disabled={isRecording}
-                onClick={() => void handleModeSwitch('video')}
-                className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1 transition cursor-pointer whitespace-nowrap ${
-                  shootMode === 'video'
-                    ? 'bg-[#D97757] text-white shadow-xs'
-                    : 'text-[#FAF9F5]/80 hover:text-white'
-                }`}
-              >
-                <Video className="w-3.5 h-3.5 shrink-0" />
-                Video
-              </button>
+            {/* Left: Gliding Dark Liquid Glass Segmented Control Photo | Video */}
+            <div className="justify-self-start">
+              <LiquidGlassSegmented<ShootMode>
+                dark
+                size="md"
+                ariaLabel="Shoot mode"
+                value={shootMode}
+                onChange={(mode) => {
+                  if (!isRecording) void handleModeSwitch(mode);
+                }}
+                options={[
+                  { value: 'photo', label: 'Photo', disabled: isRecording },
+                  { value: 'video', label: 'Video', disabled: isRecording },
+                ]}
+              />
             </div>
 
             {/* Center: Perfect Circular Tactile iPhone Shutter / Record Button */}
@@ -825,7 +813,7 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
               type="button"
               aria-label={shootMode === 'photo' ? 'Capture Photo & Log Sony Specs' : isRecording ? 'Stop Recording' : 'Start Video Recording'}
               onClick={() => void handleCaptureOrRecord()}
-              className="w-16 h-16 shrink-0 aspect-square rounded-full border-[3.5px] border-[#FAF9F5] p-1 flex items-center justify-center active:scale-92 transition-transform cursor-pointer shadow-lg bg-black/25 backdrop-blur-xs"
+              className="w-16 h-16 shrink-0 aspect-square rounded-full border-[3.5px] border-[#FAF9F5]/95 p-1 flex items-center justify-center ios-press cursor-pointer shadow-[0_8px_24px_rgba(0,0,0,0.4)] bg-white/12 backdrop-blur-md"
             >
               {shootMode === 'photo' ? (
                 <span className="w-full h-full rounded-full bg-[#FAF9F5] block transition-transform" />
@@ -836,28 +824,21 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
               )}
             </button>
 
-            {/* Right: Video FPS Toggle OR Compact Lab Shortcut */}
+            {/* Right: Gliding Dark Liquid Glass Video FPS Control OR Lab Shortcut */}
             <div className="justify-self-end">
               {shootMode === 'video' ? (
-                <div className="flex items-center bg-[#141413]/80 backdrop-blur-md p-1 rounded-full border border-white/15">
-                  {([24, 30, 60] as VideoFps[]).map((fps) => (
-                    <button
-                      key={fps}
-                      type="button"
-                      onClick={() => {
-                        void hapticSelection();
-                        setVideoFps(fps);
-                      }}
-                      className={`px-2 py-1 rounded-full text-[10.5px] font-mono-tech font-bold transition cursor-pointer ${
-                        videoFps === fps
-                          ? 'bg-[#D97757] text-white'
-                          : 'text-[#FAF9F5]/75 hover:text-white'
-                      }`}
-                    >
-                      {fps}p
-                    </button>
-                  ))}
-                </div>
+                <LiquidGlassSegmented<VideoFps>
+                  dark
+                  size="sm"
+                  ariaLabel="Video frame rate"
+                  value={videoFps}
+                  onChange={(fps) => setVideoFps(fps)}
+                  options={[
+                    { value: 24, label: '24p' },
+                    { value: 30, label: '30p' },
+                    { value: 60, label: '60p' },
+                  ]}
+                />
               ) : (
                 <button
                   type="button"
@@ -868,7 +849,7 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
                       recommendationToLabSettings(recommendation)
                     );
                   }}
-                  className="px-3 py-2 rounded-full bg-[#141413]/80 hover:bg-[#141413] backdrop-blur-md border border-white/15 text-[#FAF9F5] text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap"
+                  className="px-3 py-2 rounded-full bg-[#141413]/72 hover:bg-[#141413]/90 backdrop-blur-xl border border-white/18 text-[#FAF9F5] text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer transition whitespace-nowrap ios-press"
                 >
                   <Sliders className="w-3.5 h-3.5 text-[#D97757] shrink-0" />
                   Lab
@@ -929,9 +910,9 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
         })}
       </div>
 
-      {/* REAL-TIME SONY CAMERA RECOMMENDATION CARD (Claude Warm Editorial Aesthetic) */}
-      <section className="bg-white rounded-[24px] border border-[#E6E3DA] shadow-[0_6px_24px_rgba(20,20,19,0.05)] overflow-hidden">
-        <div className="px-4 py-3.5 bg-[#FAF9F5] border-b border-[#EAE7DF] flex flex-wrap items-center justify-between gap-2">
+      {/* REAL-TIME SONY CAMERA RECOMMENDATION CARD (Claude × iOS 26/27 Liquid Glass) */}
+      <section className="liquid-glass-card rounded-[26px] overflow-hidden">
+        <div className="px-4 py-3.5 bg-white/45 border-b border-white/75 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[#FDF3EE] border border-[#F2D5C8] text-[#D97757] flex items-center justify-center shrink-0">
               {shootMode === 'video' ? (
@@ -1084,7 +1065,7 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
           onClick={() => setShowLogSheet(false)}
         >
           <div
-            className="bg-[#FAF9F5] w-full sm:max-w-xl max-h-[82vh] rounded-t-[28px] sm:rounded-[28px] border border-[#E6E3DA] shadow-2xl flex flex-col overflow-hidden animate-ios-sheet"
+            className="liquid-glass-sheet w-full sm:max-w-xl max-h-[82vh] rounded-t-[28px] sm:rounded-[28px] flex flex-col overflow-hidden animate-ios-sheet"
             onClick={(e) => e.stopPropagation()}
           >
             {/* iOS Grabber Bar */}

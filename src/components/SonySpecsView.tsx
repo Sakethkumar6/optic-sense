@@ -33,8 +33,8 @@ export const SonySpecsView: React.FC<SonySpecsViewProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-[24px] border border-[#E6E3DA] shadow-[0_2px_12px_rgba(20,20,19,0.05)] overflow-hidden">
-        <div className="px-5 py-4 bg-[#FAF9F5] border-b border-[#EAE7DF] flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="liquid-glass-card rounded-[26px] overflow-hidden">
+        <div className="px-5 py-4 bg-white/45 border-b border-white/75 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FDF3EE] text-[#9E482B] text-xs font-semibold mb-1">
               <Camera className="w-3.5 h-3.5" />
@@ -211,15 +211,16 @@ export const SonySpecsView: React.FC<SonySpecsViewProps> = ({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {SONY_CAMERAS.map((cam) => {
+        {SONY_CAMERAS.map((cam, idx) => {
           const active = cam.id === selectedCamera.id;
           return (
             <div
               key={cam.id}
-              className={`bg-white rounded-[24px] border p-4 transition-all flex flex-col justify-between ${
+              style={{ animationDelay: `${Math.min(idx * 35, 280)}ms` }}
+              className={`liquid-glass-card rounded-[26px] p-4 transition-all flex flex-col justify-between animate-ios-card ${
                 active
-                  ? 'border-[#D97757] ring-2 ring-[#D97757]/15 shadow-[0_8px_24px_rgba(217,119,87,0.12)]'
-                  : 'border-[#E6E3DA] hover:border-[#D97757]/60'
+                  ? 'ring-2 ring-[#D97757]/35 shadow-[0_10px_28px_rgba(217,119,87,0.14)]'
+                  : 'hover:shadow-[0_12px_30px_rgba(20,20,19,0.08)]'
               }`}
             >
               <div>
