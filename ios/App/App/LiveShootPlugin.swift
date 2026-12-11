@@ -380,7 +380,7 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
 
             // On virtual triple/dual-wide cameras, first switchover factor is 1x Wide (min is 0.5x UltraWide!)
             if cam.deviceType == .builtInTripleCamera || cam.deviceType == .builtInDualWideCamera,
-               let wideFactor = cam.virtualDeviceSwitchOverVideoFactors.first {
+               let wideFactor = cam.virtualDeviceSwitchOverVideoZoomFactors.first {
                 wideZoomBase = CGFloat(truncating: wideFactor)
                 try? cam.lockForConfiguration()
                 cam.videoZoomFactor = wideZoomBase
