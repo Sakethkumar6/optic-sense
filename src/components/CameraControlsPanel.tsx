@@ -20,6 +20,7 @@ import {
   getAllowedIsos,
   getAllowedShutters,
 } from '../utils/optics';
+import { hapticSelection } from '../native/liveShootBridge';
 import {
   Aperture,
   Cpu,
@@ -38,7 +39,6 @@ interface CameraControlsPanelProps {
   telemetry: OpticalTelemetry;
   onUpdate: (patch: Partial<CameraSettings>) => void;
   highlightedControls?: string[];
-  compactMode?: boolean;
 }
 
 const FOCUS_DISTANCES = [1.0, 1.5, 2.0, 2.2, 2.5, 2.8, 3.2, 3.8, 4.5, 5.0, 6.0, 7.0, 8.0, 9.0, 10, 14, 18, 25, 40, 60];
@@ -66,8 +66,8 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
 
   const highlightRing = (key: string) =>
     isHighlighted(key)
-      ? 'ring-2 ring-[#1A73E8]/35 bg-[#F4F8FF] border-[#A8C7FA]'
-      : 'bg-[#F8FAFD] border-[#E3EAF4]';
+      ? 'ring-2 ring-[#D97757]/30 bg-[#FDF7F4] border-[#EABEA9]'
+      : 'bg-[#FAF9F5] border-[#EAE7DF]';
 
   const afModes: AFMode[] = ['AF-S', 'AF-C', 'MF'];
   const afAreas: AFArea[] = ['Wide', 'Zone', 'Center', 'Spot', 'Tracking'];
@@ -80,6 +80,7 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
   ];
 
   const handleShutterTypeChange = (type: ShutterType) => {
+    void hapticSelection();
     const nextShutters = getAllowedShutters(camera, type);
     const fastest = nextShutters[nextShutters.length - 1];
     onUpdate({
@@ -89,39 +90,38 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E0E6EF] shadow-[0_2px_10px_rgba(26,115,232,0.05)] overflow-hidden">
-      <div className="px-4 py-2.5 bg-[#F8FAFD] border-b border-[#E0E6EF] flex items-center justify-between">
+    <div className="bg-white rounded-[22px] border border-[#E6E3DA] shadow-[0_2px_12px_rgba(20,20,19,0.04)] overflow-hidden">
+      <div className="px-4 py-2.5 bg-[#FAF9F5] border-b border-[#EAE7DF] flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-[#1A73E8]" />
-          <span className="text-xs font-bold uppercase tracking-wide text-[#202124]">
-            Camera Dials & Optical Sliders
+          <Sliders className="w-4 h-4 text-[#D97757]" />
+          <span className="text-xs font-bold uppercase tracking-wide text-[#141413]">
+            Camera Dials & Sliders
           </span>
         </div>
-        <span className="text-[11px] text-[#5F6368] font-medium">
-          Drag any dial — watch lens & scene react live
+        <span className="text-[11px] text-[#6F6D66] font-medium">
+          Drag — watch optics respond
         </span>
       </div>
 
       <div className="p-3.5 space-y-3">
-        {/* EXPOSURE TRIANGLE: Aperture, Shutter, ISO */}
         <div className="grid grid-cols-1 gap-2.5">
-          {/* Aperture Slider */}
-          <div className={`rounded-xl p-3 border transition-all ${highlightRing('aperture')}`}>
+          {/* Aperture */}
+          <div className={`rounded-2xl p-3 border transition-all ${highlightRing('aperture')}`}>
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5">
-                <Aperture className="w-4 h-4 text-[#1A73E8]" />
-                <span className="text-xs font-bold text-[#202124]">Aperture (Iris)</span>
+                <Aperture className="w-4 h-4 text-[#D97757]" />
+                <span className="text-xs font-bold text-[#141413]">Aperture (Iris)</span>
                 {isHighlighted('aperture') && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-[#1A73E8] text-white text-[9.5px] font-semibold">
+                  <span className="px-1.5 py-0.2 rounded-full bg-[#D97757] text-white text-[9.5px] font-semibold">
                     Try This
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-1.5 font-mono-tech">
-                <span className="text-sm font-bold text-[#1A73E8]">
+                <span className="text-sm font-bold text-[#B85636]">
                   {formatAperture(settings.aperture)}
                 </span>
-                <span className="text-[10px] text-[#5F6368]">
+                <span className="text-[10px] font-sans text-[#6F6D66]">
                   ({settings.aperture <= 2.2 ? 'Shallow Bokeh' : settings.aperture <= 5.6 ? 'Balanced' : 'Deep Sharp'})
                 </span>
               </div>
@@ -136,30 +136,30 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
               onChange={(e) => onUpdate({ aperture: APERTURE_STOPS[Number(e.target.value)] })}
               className="optic-slider"
             />
-            <div className="flex justify-between text-[9.5px] font-mono-tech text-[#5F6368] mt-1">
-              <span>f/1.4 (Wide · Blur BG)</span>
+            <div className="flex justify-between text-[9.5px] font-mono-tech text-[#6F6D66] mt-1.5">
+              <span>f/1.4 (Wide · Blur)</span>
               <span>f/5.6</span>
-              <span>f/22 (Tight · All Sharp)</span>
+              <span>f/22 (All Sharp)</span>
             </div>
           </div>
 
-          {/* Shutter Speed Slider */}
-          <div className={`rounded-xl p-3 border transition-all ${highlightRing('shutter')}`}>
+          {/* Shutter Speed */}
+          <div className={`rounded-2xl p-3 border transition-all ${highlightRing('shutter')}`}>
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5">
-                <Timer className="w-4 h-4 text-[#1E8E3E]" />
-                <span className="text-xs font-bold text-[#202124]">Shutter Speed</span>
+                <Timer className="w-4 h-4 text-[#3D7A5A]" />
+                <span className="text-xs font-bold text-[#141413]">Shutter Speed</span>
                 {isHighlighted('shutter') && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-[#1E8E3E] text-white text-[9.5px] font-semibold">
+                  <span className="px-1.5 py-0.2 rounded-full bg-[#3D7A5A] text-white text-[9.5px] font-semibold">
                     Try This
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-1.5 font-mono-tech">
-                <span className="text-sm font-bold text-[#1E8E3E]">
+                <span className="text-sm font-bold text-[#2D6146]">
                   {formatShutter(settings.shutterSeconds)}
                 </span>
-                <span className="text-[10px] text-[#5F6368]">
+                <span className="text-[10px] font-sans text-[#6F6D66]">
                   ({settings.shutterSeconds >= 0.25 ? 'Silky Motion' : settings.shutterSeconds <= 1 / 1000 ? 'Action Freeze' : 'Everyday'})
                 </span>
               </div>
@@ -172,36 +172,36 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
               step={1}
               value={shutterIdx}
               onChange={(e) => onUpdate({ shutterSeconds: allowedShutters[Number(e.target.value)] })}
-              className="optic-slider optic-slider-green"
+              className="optic-slider optic-slider-sage"
             />
-            <div className="flex justify-between text-[9.5px] font-mono-tech text-[#5F6368] mt-1">
-              <span>15s (Trails/Silky)</span>
+            <div className="flex justify-between text-[9.5px] font-mono-tech text-[#6F6D66] mt-1.5">
+              <span>15s (Silky)</span>
               <span>Safe Handheld: {formatShutter(telemetry.handheldSafeShutterSec)}</span>
               <span>{formatShutter(allowedShutters[allowedShutters.length - 1])}</span>
             </div>
           </div>
 
-          {/* ISO Slider */}
-          <div className={`rounded-xl p-3 border transition-all ${highlightRing('iso')}`}>
+          {/* ISO */}
+          <div className={`rounded-2xl p-3 border transition-all ${highlightRing('iso')}`}>
             <div className="flex items-center justify-between mb-1.5">
               <div className="flex items-center gap-1.5">
-                <Gauge className="w-4 h-4 text-[#1A73E8]" />
-                <span className="text-xs font-bold text-[#202124]">ISO (Sensor Gain)</span>
+                <Gauge className="w-4 h-4 text-[#D97757]" />
+                <span className="text-xs font-bold text-[#141413]">ISO (Sensor Gain)</span>
                 {telemetry.isAtDualBaseIsoSweetSpot && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-[#E6F4EA] text-[#137333] text-[9.5px] font-semibold">
+                  <span className="px-1.5 py-0.2 rounded-full bg-[#EEF6F1] text-[#2D6146] text-[9.5px] font-semibold">
                     Base ISO
                   </span>
                 )}
               </div>
               <div className="flex items-center gap-1.5 font-mono-tech">
-                <span className="text-sm font-bold text-[#202124]">ISO {settings.iso}</span>
+                <span className="text-sm font-bold text-[#141413]">ISO {settings.iso}</span>
                 <span
-                  className={`text-[10px] font-semibold ${
+                  className={`text-[10px] font-sans font-semibold ${
                     telemetry.noiseLevel < 0.25
-                      ? 'text-[#1E8E3E]'
+                      ? 'text-[#3D7A5A]'
                       : telemetry.noiseLevel < 0.55
-                      ? 'text-[#1A73E8]'
-                      : 'text-[#B06000]'
+                      ? 'text-[#B85636]'
+                      : 'text-[#B87D28]'
                   }`}
                 >
                   {telemetry.noiseLevel < 0.25 ? 'Clean' : telemetry.noiseLevel < 0.55 ? 'Light Grain' : 'High Grain'}
@@ -218,26 +218,25 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
               onChange={(e) => onUpdate({ iso: allowedIsos[Number(e.target.value)] })}
               className="optic-slider"
             />
-            <div className="flex justify-between text-[9.5px] font-mono-tech text-[#5F6368] mt-1">
-              <span>ISO {allowedIsos[0]} (Cleanest)</span>
+            <div className="flex justify-between text-[9.5px] font-mono-tech text-[#6F6D66] mt-1.5">
+              <span>ISO {allowedIsos[0]}</span>
               <span>Dual Base: {camera.dualBaseIso[0]} / {camera.dualBaseIso[1]}</span>
               <span>ISO {allowedIsos[allowedIsos.length - 1]}</span>
             </div>
           </div>
         </div>
 
-        {/* OPTICS: Focal Length + Focus Distance */}
+        {/* Optics: Focal Length & Focus Distance */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {/* Focal Length */}
-          <div className={`rounded-xl p-2.5 border transition-all ${highlightRing('focal')}`}>
+          <div className={`rounded-2xl p-3 border transition-all ${highlightRing('focal')}`}>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[11.5px] font-bold text-[#202124] flex items-center gap-1">
-                <Video className="w-3.5 h-3.5 text-[#1A73E8]" />
+              <span className="text-[11.5px] font-bold text-[#141413] flex items-center gap-1">
+                <Video className="w-3.5 h-3.5 text-[#D97757]" />
                 Focal Length
               </span>
-              <span className="text-xs font-mono-tech font-bold text-[#1A73E8]">
+              <span className="text-xs font-mono-tech font-bold text-[#B85636]">
                 {settings.focalLengthMm}mm
-                <span className="text-[10px] font-normal text-[#5F6368] ml-1">
+                <span className="text-[10px] font-normal text-[#6F6D66] ml-1">
                   ({telemetry.effectiveFocalMm}mm eq)
                 </span>
               </span>
@@ -252,21 +251,20 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
               onChange={(e) => onUpdate({ focalLengthMm: FOCAL_LENGTHS[Number(e.target.value)] })}
               className="optic-slider"
             />
-            <div className="flex justify-between text-[9px] font-mono-tech text-[#5F6368] mt-1">
+            <div className="flex justify-between text-[9px] font-mono-tech text-[#6F6D66] mt-1.5">
               <span>14mm Wide</span>
               <span>FOV {telemetry.horizontalFovDeg}°</span>
               <span>300mm Tele</span>
             </div>
           </div>
 
-          {/* Focus Distance */}
-          <div className={`rounded-xl p-2.5 border transition-all ${highlightRing('focus')}`}>
+          <div className={`rounded-2xl p-3 border transition-all ${highlightRing('focus')}`}>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[11.5px] font-bold text-[#202124] flex items-center gap-1">
-                <Focus className="w-3.5 h-3.5 text-[#1E8E3E]" />
+              <span className="text-[11.5px] font-bold text-[#141413] flex items-center gap-1">
+                <Focus className="w-3.5 h-3.5 text-[#3D7A5A]" />
                 Focus Distance
               </span>
-              <span className="text-xs font-mono-tech font-bold text-[#1E8E3E]">
+              <span className="text-xs font-mono-tech font-bold text-[#2D6146]">
                 {formatDistance(settings.focusDistanceM)}
               </span>
             </div>
@@ -278,9 +276,9 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
               step={1}
               value={focusIdx}
               onChange={(e) => onUpdate({ focusDistanceM: FOCUS_DISTANCES[Number(e.target.value)] })}
-              className="optic-slider optic-slider-green"
+              className="optic-slider optic-slider-sage"
             />
-            <div className="flex justify-between text-[9px] font-mono-tech text-[#5F6368] mt-1">
+            <div className="flex justify-between text-[9px] font-mono-tech text-[#6F6D66] mt-1.5">
               <span>1.0m Close</span>
               <span>Mid</span>
               <span>∞ Infinity</span>
@@ -288,45 +286,52 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
           </div>
         </div>
 
-        {/* AUTOFOCUS BRAIN (Sony AF-S / AF-C / MF + Area + AI Subject Detect) */}
-        <div className={`rounded-xl p-3 border transition-all space-y-2.5 ${highlightRing('af')}`}>
+        {/* Autofocus Brain */}
+        <div className={`rounded-2xl p-3 border transition-all space-y-2.5 ${highlightRing('af')}`}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#202124] flex items-center gap-1.5">
-              <ScanEye className="w-4 h-4 text-[#1E8E3E]" />
-              Autofocus Brain & Sony Subject AI
+            <span className="text-xs font-bold text-[#141413] flex items-center gap-1.5">
+              <ScanEye className="w-4 h-4 text-[#3D7A5A]" />
+              Autofocus & Sony AI
             </span>
             {camera.hasAIChip && (
-              <span className="px-2 py-0.5 rounded-full bg-[#E8F0FE] text-[#174EA6] text-[10px] font-semibold flex items-center gap-1">
-                <Cpu className="w-3 h-3" /> Dedicated AI Chip
+              <span className="px-2 py-0.5 rounded-full bg-[#FDF3EE] text-[#9E482B] text-[10px] font-semibold flex items-center gap-1">
+                <Cpu className="w-3 h-3" /> AI Chip
               </span>
             )}
           </div>
 
-          {/* AF Mode Pills */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[10.5px] text-[#5F6368] font-semibold w-12">Mode</span>
-            {afModes.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => onUpdate({ afMode: mode })}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
-                  settings.afMode === mode
-                    ? 'bg-[#1A73E8] text-white shadow-xs'
-                    : 'bg-white text-[#202124] border border-[#DCE6F5] hover:border-[#1A73E8]'
-                }`}
-              >
-                {mode}
-              </button>
-            ))}
+            <span className="text-[10.5px] text-[#6F6D66] font-semibold w-12">Mode</span>
+            <div className="inline-flex bg-[#EFECE4] p-0.5 rounded-xl">
+              {afModes.map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => {
+                    void hapticSelection();
+                    onUpdate({ afMode: mode });
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+                    settings.afMode === mode
+                      ? 'bg-[#141413] text-[#FAF9F5] shadow-xs'
+                      : 'text-[#5E5D59] hover:text-[#141413]'
+                  }`}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
             {settings.afMode === 'MF' && (
               <button
                 type="button"
-                onClick={() => onUpdate({ showFocusPeaking: !settings.showFocusPeaking })}
-                className={`ml-auto px-2.5 py-1 rounded-lg text-[10.5px] font-semibold transition cursor-pointer ${
+                onClick={() => {
+                  void hapticSelection();
+                  onUpdate({ showFocusPeaking: !settings.showFocusPeaking });
+                }}
+                className={`ml-auto px-2.5 py-1 rounded-xl text-[10.5px] font-semibold transition cursor-pointer ${
                   settings.showFocusPeaking
-                    ? 'bg-[#1E8E3E] text-white'
-                    : 'bg-white text-[#5F6368] border border-[#DCE6F5]'
+                    ? 'bg-[#3D7A5A] text-white'
+                    : 'bg-white text-[#6F6D66] border border-[#E6E3DA]'
                 }`}
               >
                 Peaking {settings.showFocusPeaking ? 'ON' : 'OFF'}
@@ -334,20 +339,22 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
             )}
           </div>
 
-          {/* AF Area Pills */}
           {settings.afMode !== 'MF' && (
             <>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10.5px] text-[#5F6368] font-semibold w-12">Area</span>
+                <span className="text-[10.5px] text-[#6F6D66] font-semibold w-12">Area</span>
                 {afAreas.map((area) => (
                   <button
                     key={area}
                     type="button"
-                    onClick={() => onUpdate({ afArea: area })}
-                    className={`px-2 py-0.5 rounded-lg text-[10.5px] font-semibold transition cursor-pointer ${
+                    onClick={() => {
+                      void hapticSelection();
+                      onUpdate({ afArea: area });
+                    }}
+                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition cursor-pointer ${
                       settings.afArea === area
-                        ? 'bg-[#1E8E3E] text-white'
-                        : 'bg-white text-[#5F6368] border border-[#DCE6F5] hover:border-[#1E8E3E]'
+                        ? 'bg-[#3D7A5A] text-white'
+                        : 'bg-white text-[#5E5D59] border border-[#E6E3DA] hover:border-[#3D7A5A]'
                     }`}
                   >
                     {area}
@@ -356,16 +363,19 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10.5px] text-[#5F6368] font-semibold w-12">Detect</span>
+                <span className="text-[10.5px] text-[#6F6D66] font-semibold w-12">Detect</span>
                 {subjectTypes.map((subj) => (
                   <button
                     key={subj}
                     type="button"
-                    onClick={() => onUpdate({ subjectDetect: subj })}
-                    className={`px-2 py-0.5 rounded-lg text-[10.5px] font-semibold transition cursor-pointer ${
+                    onClick={() => {
+                      void hapticSelection();
+                      onUpdate({ subjectDetect: subj });
+                    }}
+                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition cursor-pointer ${
                       settings.subjectDetect === subj
-                        ? 'bg-[#E8F0FE] text-[#174EA6] border border-[#1A73E8]'
-                        : 'bg-white text-[#5F6368] border border-[#DCE6F5] hover:border-[#1A73E8]'
+                        ? 'bg-[#FDF3EE] text-[#9E482B] border border-[#D97757]'
+                        : 'bg-white text-[#5E5D59] border border-[#E6E3DA] hover:border-[#D97757]'
                     }`}
                   >
                     {subj}
@@ -376,16 +386,15 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
           )}
         </div>
 
-        {/* WHITE BALANCE & METERING */}
+        {/* White Balance & Metering */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          {/* White Balance Kelvin */}
-          <div className={`rounded-xl p-2.5 border transition-all ${highlightRing('wb')}`}>
+          <div className={`rounded-2xl p-3 border transition-all ${highlightRing('wb')}`}>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-[11.5px] font-bold text-[#202124] flex items-center gap-1">
-                <Sun className="w-3.5 h-3.5 text-[#F9AB00]" />
+              <span className="text-[11.5px] font-bold text-[#141413] flex items-center gap-1">
+                <Sun className="w-3.5 h-3.5 text-[#D97757]" />
                 White Balance
               </span>
-              <span className="text-xs font-mono-tech font-bold text-[#202124]">
+              <span className="text-xs font-mono-tech font-bold text-[#141413]">
                 {settings.whiteBalanceK}K
               </span>
             </div>
@@ -399,27 +408,29 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
               onChange={(e) => onUpdate({ whiteBalanceK: Number(e.target.value) })}
               className="optic-slider"
             />
-            <div className="h-1.5 rounded-full mt-1.5 bg-gradient-to-r from-[#4285F4] via-[#E8F0FE] to-[#F9AB00] opacity-75" />
-            <div className="flex justify-between text-[9px] font-mono-tech text-[#5F6368] mt-0.5">
+            <div className="h-1.5 rounded-full mt-1.5 bg-gradient-to-r from-[#6D93B8] via-[#F3EFE6] to-[#D97757] opacity-85" />
+            <div className="flex justify-between text-[9px] font-mono-tech text-[#6F6D66] mt-0.5">
               <span>2500K Cool</span>
               <span>5500K Day</span>
               <span>9000K Warm</span>
             </div>
           </div>
 
-          {/* Metering Mode */}
-          <div className={`rounded-xl p-2.5 border transition-all ${highlightRing('metering')}`}>
-            <div className="text-[11.5px] font-bold text-[#202124] mb-1.5">Metering Mode</div>
+          <div className={`rounded-2xl p-3 border transition-all ${highlightRing('metering')}`}>
+            <div className="text-[11.5px] font-bold text-[#141413] mb-1.5">Metering Mode</div>
             <div className="grid grid-cols-2 gap-1.5">
               {meteringModes.map((m) => (
                 <button
                   key={m}
                   type="button"
-                  onClick={() => onUpdate({ meteringMode: m })}
-                  className={`py-1 px-2 rounded-lg text-[10.5px] font-semibold transition cursor-pointer ${
+                  onClick={() => {
+                    void hapticSelection();
+                    onUpdate({ meteringMode: m });
+                  }}
+                  className={`py-1.5 px-2 rounded-xl text-[10.5px] font-semibold transition cursor-pointer ${
                     settings.meteringMode === m
-                      ? 'bg-[#1A73E8] text-white'
-                      : 'bg-white text-[#5F6368] border border-[#DCE6F5] hover:border-[#1A73E8]'
+                      ? 'bg-[#141413] text-[#FAF9F5]'
+                      : 'bg-white text-[#5E5D59] border border-[#E6E3DA] hover:border-[#D97757]'
                   }`}
                 >
                   {m}
@@ -429,60 +440,61 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
           </div>
         </div>
 
-        {/* HARDWARE & FIELD EXTRAS: IBIS, Tripod, ND Filter, Shutter Mechanism */}
+        {/* Hardware & Field Extras */}
         <div
-          className={`rounded-xl p-2.5 border transition-all space-y-2 ${
+          className={`rounded-2xl p-3 border transition-all space-y-2.5 ${
             isHighlighted('nd') || isHighlighted('tripod')
-              ? 'ring-2 ring-[#1E8E3E]/35 bg-[#F2FBF5] border-[#81C995]'
-              : 'bg-[#F8FAFD] border-[#E3EAF4]'
+              ? 'ring-2 ring-[#3D7A5A]/30 bg-[#F2F8F4] border-[#BBD9C7]'
+              : 'bg-[#FAF9F5] border-[#EAE7DF]'
           }`}
         >
           <div className="flex flex-wrap items-center gap-2 justify-between">
-            {/* IBIS Toggle */}
             <button
               type="button"
               disabled={camera.ibisStops === 0}
-              onClick={() => onUpdate({ ibisEnabled: !settings.ibisEnabled })}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition ${
+              onClick={() => {
+                void hapticSelection();
+                onUpdate({ ibisEnabled: !settings.ibisEnabled });
+              }}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition ${
                 camera.ibisStops === 0
-                  ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                  ? 'bg-[#F0EEE8] text-[#A6A298] border border-[#E6E3DA] cursor-not-allowed'
                   : settings.ibisEnabled
-                  ? 'bg-[#1E8E3E] text-white cursor-pointer shadow-xs'
-                  : 'bg-white text-[#5F6368] border border-[#DCE6F5] cursor-pointer hover:border-[#1E8E3E]'
+                  ? 'bg-[#3D7A5A] text-white cursor-pointer shadow-xs'
+                  : 'bg-white text-[#5E5D59] border border-[#E6E3DA] cursor-pointer hover:border-[#3D7A5A]'
               }`}
-              title={
-                camera.ibisStops === 0
-                  ? `${camera.shortName} does not have in-body stabilization`
-                  : 'Toggle 5-Axis In-Body Image Stabilization'
-              }
             >
               IBIS {camera.ibisStops > 0 ? (settings.ibisEnabled ? `ON (${camera.ibisStops}st)` : 'OFF') : 'N/A'}
             </button>
 
-            {/* Tripod Toggle */}
             <button
               type="button"
-              onClick={() => onUpdate({ tripodMounted: !settings.tripodMounted })}
-              className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
+              onClick={() => {
+                void hapticSelection();
+                onUpdate({ tripodMounted: !settings.tripodMounted });
+              }}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition cursor-pointer ${
                 settings.tripodMounted
-                  ? 'bg-[#1A73E8] text-white shadow-xs'
-                  : 'bg-white text-[#5F6368] border border-[#DCE6F5] hover:border-[#1A73E8]'
+                  ? 'bg-[#D97757] text-white shadow-xs'
+                  : 'bg-white text-[#5E5D59] border border-[#E6E3DA] hover:border-[#D97757]'
               }`}
             >
               Tripod: {settings.tripodMounted ? 'Mounted' : 'Handheld'}
             </button>
 
-            {/* ND Filter Selector */}
-            <div className="flex items-center gap-1 bg-white rounded-lg p-0.5 border border-[#DCE6F5]">
+            <div className="flex items-center gap-1 bg-white rounded-full p-0.5 border border-[#E6E3DA]">
               {ndOptions.map((nd) => (
                 <button
                   key={nd.val}
                   type="button"
-                  onClick={() => onUpdate({ ndFilterStops: nd.val })}
-                  className={`px-2 py-1 rounded-md text-[10.5px] font-semibold transition cursor-pointer ${
+                  onClick={() => {
+                    void hapticSelection();
+                    onUpdate({ ndFilterStops: nd.val });
+                  }}
+                  className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition cursor-pointer ${
                     settings.ndFilterStops === nd.val
-                      ? 'bg-[#1A73E8] text-white'
-                      : 'text-[#5F6368] hover:text-[#202124]'
+                      ? 'bg-[#141413] text-[#FAF9F5]'
+                      : 'text-[#6F6D66] hover:text-[#141413]'
                   }`}
                 >
                   {nd.label}
@@ -491,13 +503,12 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
             </div>
           </div>
 
-          {/* Shutter Mechanism Selector (Highlights Sony a9 III Global Shutter vs Mechanical vs Electronic!) */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#E3EAF4]">
-            <span className="text-[10.5px] font-semibold text-[#5F6368]">Shutter Type</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EAE7DF]">
+            <span className="text-[10.5px] font-semibold text-[#6F6D66]">Shutter Type</span>
             <div className="flex items-center gap-1">
               {camera.hasGlobalShutter ? (
-                <span className="px-2.5 py-0.5 rounded-lg bg-[#E6F4EA] text-[#137333] text-[10.5px] font-bold">
-                  Global Shutter Active (0.0ms Readout)
+                <span className="px-2.5 py-0.5 rounded-full bg-[#EEF6F1] text-[#2D6146] text-[10.5px] font-bold">
+                  Global Shutter Active (0.0ms)
                 </span>
               ) : (
                 <>
@@ -505,12 +516,12 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
                     type="button"
                     disabled={camera.maxMechShutterDenom === 0}
                     onClick={() => handleShutterTypeChange('mechanical')}
-                    className={`px-2.5 py-0.5 rounded-lg text-[10.5px] font-semibold transition ${
+                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition ${
                       camera.maxMechShutterDenom === 0
-                        ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                        ? 'bg-[#F0EEE8] text-[#A6A298] cursor-not-allowed'
                         : settings.shutterType === 'mechanical'
-                        ? 'bg-[#1A73E8] text-white cursor-pointer'
-                        : 'bg-white text-[#5F6368] border border-[#DCE6F5] cursor-pointer'
+                        ? 'bg-[#141413] text-[#FAF9F5] cursor-pointer'
+                        : 'bg-white text-[#5E5D59] border border-[#E6E3DA] cursor-pointer'
                     }`}
                   >
                     Mechanical {camera.maxMechShutterDenom === 0 ? '(None)' : ''}
@@ -518,10 +529,10 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
                   <button
                     type="button"
                     onClick={() => handleShutterTypeChange('electronic')}
-                    className={`px-2.5 py-0.5 rounded-lg text-[10.5px] font-semibold transition cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition cursor-pointer ${
                       settings.shutterType === 'electronic'
-                        ? 'bg-[#1E8E3E] text-white'
-                        : 'bg-white text-[#5F6368] border border-[#DCE6F5]'
+                        ? 'bg-[#3D7A5A] text-white'
+                        : 'bg-white text-[#5E5D59] border border-[#E6E3DA]'
                     }`}
                   >
                     Electronic Silent

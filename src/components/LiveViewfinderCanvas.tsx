@@ -13,6 +13,7 @@ import {
   formatShutter,
 } from '../utils/optics';
 import type { HistogramData } from './HistogramMeter';
+import { hapticLight, hapticMedium } from '../native/liveShootBridge';
 import { Camera, Grid3X3, Sparkles, TriangleAlert, Zap } from 'lucide-react';
 
 export interface LiveViewfinderHandle {
@@ -187,7 +188,7 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
         // 6a. Zebra Stripes warning on blown highlights
         if (set.showZebras && tel.highlightClippingPct > 5) {
           ctx.save();
-          ctx.strokeStyle = 'rgba(217, 48, 37, 0.55)';
+          ctx.strokeStyle = 'rgba(217, 119, 87, 0.62)';
           ctx.lineWidth = 2;
           const stripeH = Math.min(h * 0.58, (tel.highlightClippingPct / 100) * h * 0.62 + 24);
           const anim = (t * 24) % 14;
@@ -206,15 +207,15 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
           const isPrimarySharp = tel.planeSharpness[primary.id]?.isSharp ?? false;
           if (isPrimarySharp) {
             ctx.save();
-            ctx.strokeStyle = 'rgba(66, 133, 244, 0.85)';
+            ctx.strokeStyle = 'rgba(217, 119, 87, 0.9)';
             ctx.lineWidth = 2;
             ctx.setLineDash([4, 4]);
             const px = primary.xNorm * w;
             const py = primary.yNorm * h;
             ctx.strokeRect(px - 66, py - 46, 132, 92);
-            ctx.fillStyle = '#1A73E8';
+            ctx.fillStyle = '#D97757';
             ctx.fillRect(px - 66, py - 62, 108, 16);
-            ctx.fillStyle = '#FFFFFF';
+            ctx.fillStyle = '#FAF9F5';
             ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
             ctx.fillText('PEAKING: IN FOCUS', px - 61, py - 50);
             ctx.restore();
@@ -246,30 +247,27 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
           let boxY = set.focusPointY * h;
           let boxW = 68;
           let boxH = 68;
-          let boxColor = '#34A853'; // Google Green Locked!
+          let boxColor = '#6BC094'; // Warm Sage Locked!
 
           if (tel.afStatus === 'hunting-dark') {
-            // Red pulsing hunting frame!
-            boxColor = '#EA4335';
+            boxColor = '#DF6B5E';
             const pulse = 1 + Math.sin(t * 10) * 0.16;
             boxW = 92 * pulse;
             boxH = 92 * pulse;
             boxX = w * 0.5 + Math.sin(t * 6) * 24;
             boxY = h * 0.45 + Math.cos(t * 5) * 14;
           } else if (tel.afStatus === 'distracted-rain') {
-            // AF jumps erratically onto foreground raindrops!
-            boxColor = '#F9AB00';
+            boxColor = '#E0A243';
             boxX = w * (0.28 + Math.abs(Math.sin(t * 3.2)) * 0.44);
             boxY = h * (0.26 + Math.abs(Math.cos(t * 4.1)) * 0.36);
             boxW = 46;
             boxH = 46;
           } else if (tel.afStatus === 'lagging-af-s') {
-            boxColor = '#F9AB00';
+            boxColor = '#E0A243';
             boxX = primary.xNorm * w - 48;
             boxY = primary.yNorm * h;
           } else if (tel.afStatus === 'locked-eye') {
-            // Track live moving subjects cleanly!
-            boxColor = '#34A853';
+            boxColor = '#6BC094';
             if (scen.id === 'wildlife-animals') {
               boxX = (w * 0.52 + Math.sin(t * 1.35) * (w * 0.14) + 25 - w / 2) * visualZoom + w / 2;
               boxY = (h * 0.43 + Math.cos(t * 2.1) * 14 - 6 - h / 2) * visualZoom + h / 2;
@@ -319,7 +317,7 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
 
           // Mini Eye-AF reticle inside main tracking frame!
           if (tel.afStatus === 'locked-eye') {
-            ctx.strokeStyle = '#86EFAC';
+            ctx.strokeStyle = '#9CE0BC';
             ctx.lineWidth = 1.6;
             ctx.strokeRect(boxX - 9, boxY - 9, 18, 18);
           }
@@ -340,11 +338,11 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
 
           ctx.font = 'bold 9.5px "JetBrains Mono", monospace';
           const tw = ctx.measureText(tagText).width + 12;
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          ctx.fillStyle = 'rgba(20, 20, 19, 0.84)';
           ctx.beginPath();
           ctx.roundRect(Math.max(8, Math.min(w - tw - 8, bx)), Math.max(8, by - 21), tw, 17, 4);
           ctx.fill();
-          ctx.fillStyle = boxColor === '#34A853' ? '#86EFAC' : boxColor === '#F9AB00' ? '#FDE68A' : '#FCA5A5';
+          ctx.fillStyle = boxColor === '#6BC094' ? '#9CE0BC' : boxColor === '#E0A243' ? '#F3CE8B' : '#F4B4AE';
           ctx.fillText(tagText, Math.max(14, Math.min(w - tw - 2, bx + 6)), Math.max(20, by - 9));
           ctx.restore();
         }
@@ -470,6 +468,7 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
         }
       }
 
+      void hapticLight();
       onUpdateSettings({
         focusPointX: xNorm,
         focusPointY: yNorm,
@@ -478,18 +477,18 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
     };
 
     return (
-      <div className="bg-[#0F172A] rounded-2xl overflow-hidden border border-[#1E293B] shadow-[0_8px_30px_rgba(15,23,42,0.14)]">
-        {/* Top Sony EVF Control Bar */}
-        <div className="px-3.5 py-2 bg-[#111827] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="bg-[#141413] rounded-[24px] overflow-hidden border border-[#2C2A27] shadow-[0_10px_32px_rgba(20,20,19,0.16)]">
+        {/* Top EVF Control Bar */}
+        <div className="px-3.5 py-2.5 bg-[#1B1917] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-md bg-[#1A73E8] text-white font-semibold tracking-tight">
+            <span className="px-2 py-0.5 rounded-full bg-[#D97757] text-[#FAF9F5] font-semibold tracking-tight text-[10.5px]">
               EVF LIVE
             </span>
-            <span className="text-slate-200 font-medium truncate max-w-[200px] sm:max-w-none">
+            <span className="text-[#FAF9F5] font-medium truncate max-w-[180px] sm:max-w-none">
               {scenario.title}
             </span>
-            <span className="hidden md:inline text-[11px] text-slate-400">
-              · Click anywhere to Touch Focus
+            <span className="hidden md:inline text-[11px] text-[#A6A298]">
+              · Tap anywhere to Focus
             </span>
           </div>
 
@@ -497,10 +496,10 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
             <button
               type="button"
               onClick={() => onUpdateSettings({ showGrid: !settings.showGrid })}
-              className={`px-2 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1 transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full text-[11px] font-medium flex items-center gap-1 transition cursor-pointer ${
                 settings.showGrid
-                  ? 'bg-[#1A73E8]/30 text-[#93C5FD] border border-[#4285F4]/40'
-                  : 'bg-white/5 text-slate-400 hover:text-white border border-transparent'
+                  ? 'bg-[#D97757]/25 text-[#F2B59E] border border-[#D97757]/45'
+                  : 'bg-white/6 text-[#A6A298] hover:text-[#FAF9F5] border border-transparent'
               }`}
               title="Toggle Rule of Thirds Grid"
             >
@@ -511,10 +510,10 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
             <button
               type="button"
               onClick={() => onUpdateSettings({ showZebras: !settings.showZebras })}
-              className={`px-2 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1 transition cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full text-[11px] font-medium flex items-center gap-1 transition cursor-pointer ${
                 settings.showZebras
-                  ? 'bg-[#D93025]/25 text-[#FCA5A5] border border-[#EA4335]/40'
-                  : 'bg-white/5 text-slate-400 hover:text-white border border-transparent'
+                  ? 'bg-[#B94A3E]/30 text-[#F4B4AE] border border-[#B94A3E]/50'
+                  : 'bg-white/6 text-[#A6A298] hover:text-[#FAF9F5] border border-transparent'
               }`}
               title="Toggle Overexposure Zebra Stripes"
             >
@@ -524,9 +523,12 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
 
             <button
               type="button"
-              onClick={onCapture}
-              className="ml-1 px-3 py-1 rounded-lg bg-[#1E8E3E] hover:bg-[#188038] active:scale-95 text-white font-semibold text-[11px] flex items-center gap-1.5 shadow-sm transition cursor-pointer"
-              title="Take a photo snapshot and inspect its score & EXIF"
+              onClick={() => {
+                void hapticMedium();
+                onCapture();
+              }}
+              className="ml-0.5 px-3 py-1 rounded-full bg-[#D97757] hover:bg-[#C56141] active:scale-95 text-[#FAF9F5] font-semibold text-[11px] flex items-center gap-1.5 shadow-sm transition cursor-pointer"
+              title="Capture snapshot and inspect EXIF"
             >
               <Camera className="w-3.5 h-3.5" />
               Shoot
@@ -535,63 +537,60 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
         </div>
 
         {/* Live Optical Canvas */}
-        <div className="relative aspect-[16/10] w-full bg-[#090E1A] select-none overflow-hidden">
+        <div className="relative aspect-[16/10] w-full bg-[#100F0E] select-none overflow-hidden">
           <canvas
             ref={canvasRef}
             onClick={handleCanvasClick}
             className="w-full h-full block cursor-crosshair"
           />
 
-          {/* Shutter Capture Flash */}
           {shutterFlash && (
-            <div className="absolute inset-0 bg-white pointer-events-none animate-shutter-flash" />
+            <div className="absolute inset-0 bg-[#FAF9F5] pointer-events-none animate-shutter-flash" />
           )}
 
-          {/* Contextual Live Optical Callout Pills (Top-Left inside EVF) */}
           <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 pointer-events-none max-w-[78%]">
             {telemetry.isCameraShaking && (
-              <span className="px-2 py-0.5 rounded-md bg-[#D93025]/90 text-white text-[10.5px] font-semibold flex items-center gap-1 shadow">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#B94A3E]/92 text-white text-[10.5px] font-semibold flex items-center gap-1 shadow">
                 <TriangleAlert className="w-3 h-3" />
                 Hand Shake! Safe ≤ {formatShutter(telemetry.handheldSafeShutterSec)}
               </span>
             )}
             {telemetry.rollingShutterSkew > 0.25 && (
-              <span className="px-2 py-0.5 rounded-md bg-[#F9AB00]/90 text-[#202124] text-[10.5px] font-semibold flex items-center gap-1 shadow">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#B87D28]/95 text-white text-[10.5px] font-semibold flex items-center gap-1 shadow">
                 <TriangleAlert className="w-3 h-3" />
-                Rolling Shutter Skew (Try Mech or α9 III!)
+                Rolling Shutter Skew (Try Mech or α9 III)
               </span>
             )}
             {telemetry.starTrailRatio > 1.1 && (
-              <span className="px-2 py-0.5 rounded-md bg-[#F9AB00]/90 text-[#202124] text-[10.5px] font-semibold flex items-center gap-1 shadow">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#B87D28]/95 text-white text-[10.5px] font-semibold flex items-center gap-1 shadow">
                 Star Trails! Shorten Shutter
               </span>
             )}
             {telemetry.isAtDualBaseIsoSweetSpot && settings.iso >= camera.dualBaseIso[1] && (
-              <span className="px-2 py-0.5 rounded-md bg-[#1E8E3E]/90 text-white text-[10.5px] font-semibold flex items-center gap-1 shadow">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#3D7A5A]/92 text-white text-[10.5px] font-semibold flex items-center gap-1 shadow">
                 <Sparkles className="w-3 h-3" />
                 Dual Base ISO Sweet Spot
               </span>
             )}
             {settings.ndFilterStops > 0 && (
-              <span className="px-2 py-0.5 rounded-md bg-[#1A73E8]/90 text-white text-[10.5px] font-semibold shadow">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#D97757]/92 text-white text-[10.5px] font-semibold shadow">
                 ND{settings.ndFilterStops === 6 ? '64 (-6 EV)' : '8 (-3 EV)'}
               </span>
             )}
           </div>
 
-          {/* Live Shot Quality Indicator (Top-Right inside EVF) */}
           <div className="absolute top-2.5 right-2.5 pointer-events-none">
-            <div className="px-2.5 py-1 rounded-lg bg-[#0F172A]/80 backdrop-blur-xs border border-white/15 text-right">
-              <div className="text-[9px] uppercase tracking-wider text-slate-400 font-semibold">
+            <div className="px-2.5 py-1 rounded-xl bg-[#141413]/82 backdrop-blur-xs border border-white/15 text-right">
+              <div className="text-[9px] uppercase tracking-wider text-[#A6A298] font-semibold">
                 Optical Score
               </div>
               <div
                 className={`text-sm font-mono-tech font-bold leading-none mt-0.5 ${
                   telemetry.overallScore >= 82
-                    ? 'text-[#86EFAC]'
+                    ? 'text-[#8FD1AA]'
                     : telemetry.overallScore >= 58
-                    ? 'text-[#93C5FD]'
-                    : 'text-[#FCA5A5]'
+                    ? 'text-[#F2B59E]'
+                    : 'text-[#F4B4AE]'
                 }`}
               >
                 {telemetry.overallScore}/100
@@ -600,41 +599,41 @@ export const LiveViewfinderCanvas = forwardRef<LiveViewfinderHandle, LiveViewfin
           </div>
         </div>
 
-        {/* Bottom Sony EVF Telemetry Strip */}
-        <div className="px-3.5 py-2 bg-[#0B1120] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-slate-200">
+        {/* Bottom Telemetry Strip */}
+        <div className="px-3.5 py-2 bg-[#121110] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[11px] text-[#E6E3DA]">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <span className="text-white font-bold">{formatShutter(settings.shutterSeconds)}</span>
-            <span className="text-[#93C5FD] font-bold">{formatAperture(settings.aperture)}</span>
-            <span className="text-[#86EFAC] font-bold">ISO {settings.iso}</span>
-            <span className="text-slate-300">
+            <span className="text-[#FAF9F5] font-bold">{formatShutter(settings.shutterSeconds)}</span>
+            <span className="text-[#F2B59E] font-bold">{formatAperture(settings.aperture)}</span>
+            <span className="text-[#8FD1AA] font-bold">ISO {settings.iso}</span>
+            <span className="text-[#D6D2C6]">
               {settings.focalLengthMm}mm
-              <span className="text-slate-500 ml-1">({telemetry.effectiveFocalMm}mm eq)</span>
+              <span className="text-[#8C887F] ml-1">({telemetry.effectiveFocalMm}mm eq)</span>
             </span>
-            <span className="hidden sm:inline text-slate-400">
+            <span className="hidden sm:inline text-[#A6A298]">
               WB {settings.whiteBalanceK}K · {wbTint.label}
             </span>
           </div>
 
           <div className="flex items-center gap-2 text-[10.5px]">
             <span
-              className={`px-2 py-0.5 rounded font-semibold ${
+              className={`px-2 py-0.5 rounded-full font-semibold ${
                 telemetry.afStatus === 'locked-eye' || telemetry.afStatus === 'locked'
-                  ? 'bg-[#1E8E3E]/25 text-[#86EFAC]'
+                  ? 'bg-[#3D7A5A]/30 text-[#8FD1AA]'
                   : telemetry.afStatus === 'manual-peaking' || telemetry.afStatus === 'manual'
-                  ? 'bg-[#1A73E8]/25 text-[#93C5FD]'
-                  : 'bg-[#D93025]/25 text-[#FCA5A5]'
+                  ? 'bg-[#D97757]/28 text-[#F2B59E]'
+                  : 'bg-[#B94A3E]/30 text-[#F4B4AE]'
               }`}
             >
               {telemetry.afLabel}
             </span>
-            <span className="text-slate-400 hidden sm:inline">
+            <span className="text-[#A6A298] hidden sm:inline">
               {settings.tripodMounted
                 ? 'TRIPOD'
                 : settings.ibisEnabled && camera.ibisStops > 0
                 ? `IBIS ${camera.ibisStops}ST`
                 : 'HANDHELD'}
             </span>
-            <span className="text-slate-400 hidden md:inline">
+            <span className="text-[#A6A298] hidden md:inline">
               Focus {formatDistance(telemetry.actualFocusDistanceM)}
             </span>
           </div>

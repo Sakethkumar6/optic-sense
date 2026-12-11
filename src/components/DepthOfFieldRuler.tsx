@@ -1,6 +1,7 @@
 import React from 'react';
 import type { CameraSettings, OpticalTelemetry, ScenarioSpec } from '../types/camera';
 import { formatDistance } from '../utils/optics';
+import { hapticSelection } from '../native/liveShootBridge';
 
 interface DepthOfFieldRulerProps {
   scenario: ScenarioSpec;
@@ -36,60 +37,58 @@ export const DepthOfFieldRuler: React.FC<DepthOfFieldRulerProps> = ({
   const ticks = [1, 2, 4, 8, 16, 32, 60];
 
   return (
-    <div className="bg-white rounded-2xl border border-[#E0E6EF] px-4 py-3 shadow-[0_1px_6px_rgba(26,115,232,0.04)]">
+    <div className="bg-white rounded-[22px] border border-[#E6E3DA] px-4 py-3 shadow-[0_2px_10px_rgba(20,20,19,0.04)]">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[#1E8E3E]" />
-          <span className="text-xs font-semibold text-[#202124]">
+          <span className="h-2 w-2 rounded-full bg-[#3D7A5A]" />
+          <span className="text-xs font-semibold text-[#141413]">
             Top-Down Depth of Field & Focus Plane
           </span>
-          <span className="text-[11px] text-[#5F6368] hidden sm:inline">
-            (Click any subject pin to focus there)
+          <span className="text-[11px] text-[#6F6D66] hidden sm:inline">
+            (Tap any subject pin to focus)
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-[11px] font-mono-tech">
-          <span className="px-2 py-0.5 rounded-full bg-[#E6F4EA] text-[#137333] font-medium">
+        <div className="flex items-center gap-1.5 text-[11px] font-mono-tech">
+          <span className="px-2 py-0.5 rounded-full bg-[#EEF6F1] text-[#2D6146] font-medium">
             Sharp: {formatDistance(telemetry.dofNearM)} – {formatDistance(telemetry.dofFarM)}
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-[#F1F5FB] text-[#5F6368]">
+          <span className="px-2 py-0.5 rounded-full bg-[#F3F1EA] text-[#5E5D59]">
             Hyperfocal: {formatDistance(telemetry.hyperfocalM)}
           </span>
         </div>
       </div>
 
-      {/* Interactive Distance Track */}
       <div className="relative h-14 select-none">
-        {/* Base Rail */}
-        <div className="absolute left-2 right-2 top-6 h-3 rounded-full bg-[#EEF3FA] border border-[#DCE6F5]" />
+        <div className="absolute left-2 right-2 top-6 h-3 rounded-full bg-[#F3F1EA] border border-[#E6E3DA]" />
 
-        {/* Google Green Sharp DoF Band */}
+        {/* Sage Green Sharp DoF Band */}
         <div
-          className="absolute top-5 h-5 rounded-full bg-[#34A853]/25 border border-[#1E8E3E]/65 transition-all duration-200"
+          className="absolute top-5 h-5 rounded-full bg-[#3D7A5A]/22 border border-[#3D7A5A]/60 transition-all duration-200"
           style={{
             left: `${nearPct}%`,
             width: `${Math.max(2, farPct - nearPct)}%`,
           }}
         />
 
-        {/* Actual Focus Plane Marker */}
+        {/* Focus Plane Marker */}
         <div
           className="absolute top-3 bottom-3 w-0.5 transition-all duration-200 z-10"
           style={{
             left: `${focusPct}%`,
-            backgroundColor: afWarning ? '#D93025' : '#1A73E8',
+            backgroundColor: afWarning ? '#B94A3E' : '#D97757',
           }}
         >
           <div
             className="absolute -top-1.5 -left-1.5 w-3.5 h-3.5 rounded-full border-2 border-white shadow-sm"
-            style={{ backgroundColor: afWarning ? '#D93025' : '#1A73E8' }}
+            style={{ backgroundColor: afWarning ? '#B94A3E' : '#D97757' }}
             title={`Focus Plane: ${formatDistance(telemetry.actualFocusDistanceM)}`}
           />
         </div>
 
-        {/* Camera Icon at Left */}
+        {/* Camera Chip */}
         <div className="absolute left-0 top-3.5 flex flex-col items-center">
-          <div className="w-6 h-6 rounded-md bg-[#202124] text-white flex items-center justify-center text-[9px] font-bold shadow-sm">
+          <div className="w-6 h-6 rounded-lg bg-[#141413] text-[#FAF9F5] flex items-center justify-center text-[9px] font-bold shadow-xs">
             CAM
           </div>
         </div>
@@ -103,37 +102,35 @@ export const DepthOfFieldRuler: React.FC<DepthOfFieldRulerProps> = ({
             <button
               key={plane.id}
               type="button"
-              onClick={() => onSelectFocusDistance(plane.distanceM)}
+              onClick={() => {
+                void hapticSelection();
+                onSelectFocusDistance(plane.distanceM);
+              }}
               className="absolute top-0 -translate-x-1/2 group cursor-pointer z-20 focus:outline-none"
               style={{ left: `${pct}%` }}
-              title={`Click to focus on ${plane.label} (${formatDistance(plane.distanceM)})`}
+              title={`Tap to focus on ${plane.label} (${formatDistance(plane.distanceM)})`}
             >
               <div
                 className={`px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap border transition-all shadow-xs ${
                   sharp
-                    ? 'bg-[#E6F4EA] text-[#137333] border-[#34A853]'
-                    : 'bg-white text-[#5F6368] border-[#CBD5E1] group-hover:border-[#1A73E8]'
-                } ${activeTarget ? 'ring-2 ring-[#1A73E8]/35' : ''}`}
+                    ? 'bg-[#EEF6F1] text-[#2D6146] border-[#6BC094]'
+                    : 'bg-white text-[#6F6D66] border-[#D6D2C6] group-hover:border-[#D97757]'
+                } ${activeTarget ? 'ring-2 ring-[#D97757]/35' : ''}`}
               >
                 {plane.label.split(' ')[0]} · {sharp ? 'Sharp' : 'Blur'}
               </div>
               <div
                 className={`w-2 h-2 rounded-full mx-auto mt-1 transition-transform group-hover:scale-125 ${
-                  sharp ? 'bg-[#1E8E3E]' : 'bg-[#94A3B8]'
+                  sharp ? 'bg-[#3D7A5A]' : 'bg-[#A8A399]'
                 }`}
               />
             </button>
           );
         })}
 
-        {/* Bottom Distance Scale Ticks */}
-        <div className="absolute left-0 right-0 bottom-0 flex justify-between text-[9.5px] font-mono-tech text-[#5F6368] pointer-events-none">
+        <div className="absolute left-0 right-0 bottom-0 flex justify-between text-[9.5px] font-mono-tech text-[#6F6D66] pointer-events-none">
           {ticks.map((t) => (
-            <span
-              key={t}
-              className="absolute -translate-x-1/2"
-              style={{ left: `${distToPercent(t)}%` }}
-            >
+            <span key={t} className="absolute -translate-x-1/2" style={{ left: `${distToPercent(t)}%` }}>
               {t >= 60 ? '∞' : `${t}m`}
             </span>
           ))}
