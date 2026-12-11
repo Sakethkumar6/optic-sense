@@ -5,49 +5,72 @@ const iconSvg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#E28464"/>
-      <stop offset="55%" stop-color="#D97757"/>
-      <stop offset="100%" stop-color="#BF5B3A"/>
+      <stop offset="0%" stop-color="#F59668"/>
+      <stop offset="38%" stop-color="#E56A43"/>
+      <stop offset="72%" stop-color="#B64B7E"/>
+      <stop offset="100%" stop-color="#5B46B3"/>
     </linearGradient>
     <radialGradient id="lens" cx="50%" cy="45%" r="55%">
-      <stop offset="0%" stop-color="#2A2825"/>
-      <stop offset="100%" stop-color="#141413"/>
+      <stop offset="0%" stop-color="#292338"/>
+      <stop offset="100%" stop-color="#14121D"/>
     </radialGradient>
   </defs>
   <rect width="1024" height="1024" fill="url(#bg)"/>
-  <circle cx="512" cy="512" r="350" fill="url(#lens)" stroke="#FAF9F5" stroke-width="26" stroke-opacity="0.94"/>
-  <circle cx="512" cy="512" r="295" fill="none" stroke="#D97757" stroke-width="8" stroke-opacity="0.5"/>
+  <circle cx="512" cy="512" r="356" fill="url(#lens)" stroke="#FFFFFF" stroke-width="26" stroke-opacity="0.96"/>
+  <circle cx="512" cy="512" r="298" fill="none" stroke="#F4B24E" stroke-width="8" stroke-opacity="0.62"/>
   <g transform="translate(512,512)">
-    <path d="M 0 -248 L 154 -96 L 62 -38 Z" fill="#FAF9F5"/>
-    <path d="M 215 -124 L 188 86 L 76 36 Z" fill="#EFEAE1"/>
-    <path d="M 215 124 L 0 248 L 0 104 Z" fill="#E3D7C8"/>
-    <path d="M 0 248 L -154 96 L -62 38 Z" fill="#FAF9F5"/>
-    <path d="M -215 124 L -188 -86 L -76 -36 Z" fill="#EFEAE1"/>
-    <path d="M -215 -124 L 0 -248 L 0 -104 Z" fill="#E3D7C8"/>
+    <path d="M 0 -248 L 154 -96 L 62 -38 Z" fill="#FFFFFF"/>
+    <path d="M 215 -124 L 188 86 L 76 36 Z" fill="#FFE6DC"/>
+    <path d="M 215 124 L 0 248 L 0 104 Z" fill="#E6DFFF"/>
+    <path d="M 0 248 L -154 96 L -62 38 Z" fill="#FFFFFF"/>
+    <path d="M -215 124 L -188 -86 L -76 -36 Z" fill="#D5F4F2"/>
+    <path d="M -215 -124 L 0 -248 L 0 -104 Z" fill="#FFE6DC"/>
   </g>
-  <circle cx="512" cy="512" r="92" fill="#141413"/>
-  <circle cx="512" cy="512" r="56" fill="#D97757"/>
-  <circle cx="492" cy="492" r="18" fill="#FAF9F5" fill-opacity="0.88"/>
+  <circle cx="512" cy="512" r="94" fill="#171522"/>
+  <circle cx="512" cy="512" r="58" fill="url(#bg)"/>
+  <circle cx="490" cy="490" r="18" fill="#FFFFFF" fill-opacity="0.92"/>
 </svg>
 `;
 
 const splashSvg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
-  <rect width="2732" height="2732" fill="#FAF9F5"/>
+  <defs>
+    <radialGradient id="g1" cx="15%" cy="12%" r="55%">
+      <stop offset="0%" stop-color="#EB764E" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#F7EFE8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="85%" cy="20%" r="52%">
+      <stop offset="0%" stop-color="#6B4EB8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#F7EFE8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g3" cx="50%" cy="85%" r="56%">
+      <stop offset="0%" stop-color="#16A098" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#F7EFE8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F59668"/>
+      <stop offset="45%" stop-color="#E56A43"/>
+      <stop offset="80%" stop-color="#B64B7E"/>
+      <stop offset="100%" stop-color="#5B46B3"/>
+    </linearGradient>
+  </defs>
+  <rect width="2732" height="2732" fill="#F7EFE8"/>
+  <rect width="2732" height="2732" fill="url(#g1)"/>
+  <rect width="2732" height="2732" fill="url(#g2)"/>
+  <rect width="2732" height="2732" fill="url(#g3)"/>
   <g transform="translate(1366, 1280)">
-    <rect x="-180" y="-180" width="360" height="360" rx="84" fill="#D97757"/>
-    <circle cx="0" cy="0" r="118" fill="#141413" fill-opacity="0.22" stroke="#FAF9F5" stroke-width="12"/>
-    <path d="M 0 -88 L 56 -34 L 22 -14 Z" fill="#FAF9F5"/>
-    <path d="M 76 -44 L 66 30 L 26 12 Z" fill="#EFEAE1"/>
-    <path d="M 76 44 L 0 88 L 0 36 Z" fill="#E3D7C8"/>
-    <path d="M 0 88 L -56 34 L -22 14 Z" fill="#FAF9F5"/>
-    <path d="M -76 44 L -66 -30 L -26 -12 Z" fill="#EFEAE1"/>
-    <path d="M -76 -44 L 0 -88 L 0 -36 Z" fill="#E3D7C8"/>
-    <circle cx="0" cy="0" r="32" fill="#FAF9F5"/>
-    <circle cx="0" cy="0" r="14" fill="#D97757"/>
+    <rect x="-184" y="-184" width="368" height="368" rx="88" fill="url(#iconGrad)"/>
+    <circle cx="0" cy="0" r="120" fill="#171522" fill-opacity="0.26" stroke="#FFFFFF" stroke-width="12"/>
+    <path d="M 0 -88 L 56 -34 L 22 -14 Z" fill="#FFFFFF"/>
+    <path d="M 76 -44 L 66 30 L 26 12 Z" fill="#FFE6DC"/>
+    <path d="M 76 44 L 0 88 L 0 36 Z" fill="#E6DFFF"/>
+    <path d="M 0 88 L -56 34 L -22 14 Z" fill="#FFFFFF"/>
+    <path d="M -76 44 L -66 -30 L -26 -12 Z" fill="#D5F4F2"/>
+    <path d="M -76 -44 L 0 -88 L 0 -36 Z" fill="#FFE6DC"/>
+    <circle cx="0" cy="0" r="34" fill="#FFFFFF"/>
+    <circle cx="0" cy="0" r="15" fill="#E56A43"/>
   </g>
-  <text x="1366" y="1565" text-anchor="middle" font-family="Georgia, serif" font-size="88" font-weight="600" fill="#141413">OpticSense</text>
-  <text x="1366" y="1635" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="38" fill="#6F6D66">Through Your Camera's Eyes</text>
+  <text x="1366" y="1578" text-anchor="middle" font-family="Georgia, serif" font-size="92" font-weight="600" fill="#171514">OpticSense</text>
 </svg>
 `;
 
@@ -66,4 +89,4 @@ for (const name of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-27
   fs.writeFileSync(`ios/App/App/Assets.xcassets/Splash.imageset/${name}`, splashBuf);
 }
 
-console.log('Generated Claude-themed iOS AppIcon (1024x1024), apple-touch-icon (180x180), and Splash screens.');
+console.log('Generated Chromatic v3.0 iOS AppIcon (1024x1024), apple-touch-icon (180x180), and Splash screens.');

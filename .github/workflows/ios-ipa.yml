@@ -80,16 +80,17 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v2.0.0' }}"
+          TAG="${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag || 'v3.0.0' }}"
           NOTES=$(cat <<'EOF'
-          ## OpticSense iOS App — Sideloadable IPA
+          ## OpticSense v3.0.0 — Chromatic iOS 27 Liquid Glass & Self-Learning Multi-Shot Studio (iOS IPA)
 
-          Interactive photography studio built with **Claude's warm editorial aesthetic**, an **iOS 26 Liquid Glass** floating bottom tab bar (refractive glass capsule with gliding lens droplet + detached circular Live Shoot orb), native haptics, **10 Sony E-Mount camera profiles (defaulting to Sony α6700)**, **12 real-world scenarios**, and **Live Shoot (Photo & Video)** powered by Apple `AVFoundation`, `Vision`, and `CoreMotion`.
+          Extreme colorful **Claude × iOS 27 Liquid Glass** optical studio and native iPhone app built for **Sony E-Mount cameras** (defaulting to **Sony α6700**).
 
-          ### Unique Live Shoot Feature (Photo & Video)
-          - Uses your iPhone's real camera metering (`EV100`, `ISO`, `Shutter`, `Aperture`, `White Balance Kelvin`, gyro stability & frame motion) plus on-device **Apple Vision** subject detection (`Group 4+ Faces`, `Portrait`, `Wildlife / Animal`, `Action`, `Water`, `Night`, `Indoor`).
-          - Tells you the **exact settings to dial on your real Sony camera** (Aperture, Shutter / 180° cinema video shutter, Dual Base ISO sweet spot, ND filter strength, AF mode + Sony AI Subject Detect, White Balance & Picture Profile).
-          - Captures real HEVC photos & `.mov` videos directly to your iPhone Photos library and logs every session with recorded phone settings + recommended Sony specs.
+          ### What’s New in v3.0.0
+          - **Light, Dark & Pure `#000000` Super AMOLED Dark Mode + Liquid Glass Overhaul**: Switch effortlessly between vibrant chromatic Light mode, Twilight Dark mode, and true `#000000` Super AMOLED OLED Black mode, paired with a floating 3-tab Liquid Glass bottom dock (`Journey · History · AI Brain`) and detached circular `Live` orb.
+          - **Streamlined `Journey` + Owned Gear Bag (`My Gear Bag`)**: Focused active Sony body spotlight (`α6700` default, switch across all 10 Sony E-Mount cameras from the top-right dropdown), live interactive optical cutaway & 9-blade iris, continuous smooth dials (`0` to max with tap-to-type exact numeric input), and your personal Lenses / Filters / Accessories bag.
+          - **Gear-Aware Multi-Shot, Multi-Zoom Live Shoot (Ephemeral RAM-Only Privacy)**: Automatically senses multi-label real-world scene mixes (People, Night, Nature/Hills, Water, Wildlife, Indoor) across `3–5` dynamic zoom probes (`0.5×`–`3×`) via `AVFoundation` + `Apple Vision`, snaps focal length/aperture/ND/tripod recommendations to gear you actually carry (including automatic fast-prime upgrades), and discards probe frames from RAM immediately — **zero photos stored anywhere**.
+          - **On-Device Self-Learning Optical Model + Shared-Memory Multi-Provider AI Coach (`AI Brain`)**: Evolves locally with 12D Online SGD weights + k-NN shot memory, and connects to 1-Click OpenRouter OAuth, a Managed Subscription Pass gateway, free local Ollama, direct Claude/Gemini/OpenAI keys (saved independently), or 1-tap handoff to your existing Claude Pro / ChatGPT Plus / Gemini subscription — carrying forward your full portfolio, weights, gear bag, and prior coaching takeaways across providers with zero wipe.
 
           ### How to Sideload on iPhone
           Download **`OpticSense-iOS.ipa`** below and install using any standard iOS sideloader:

@@ -26,6 +26,12 @@ export interface LiveFrameData {
   p98: number; // 0..1 highlight ceiling
   clipHigh: number; // 0..1 fraction of clipped highlights
   clipLow: number; // 0..1 fraction of crushed blacks
+  greenRatio?: number; // 0..1 foliage/nature spectral ratio
+  blueCyanRatio?: number; // 0..1 sky/water spectral ratio
+  warmRatio?: number; // 0..1 indoor/golden spectral ratio
+  topSkyLuma?: number; // 0..1 upper-third brightness
+  bottomLuma?: number; // 0..1 lower-third brightness
+  edgeEnergy?: number; // 0..1 scene micro-contrast/texture
   hist: number[]; // 16 bins normalized 0..1
   motion: number; // 0..1 frame-to-frame pixel delta
   gyro: number; // rad/s rotation magnitude
@@ -41,8 +47,15 @@ export interface LiveFrameData {
   lensPosition?: number;
   zoom?: number;
   fovDeg?: number;
+  eqFocalMm?: number;
   kelvin?: number;
   tint?: number;
+}
+
+export interface LiveProbeCaptureResult {
+  frame: LiveFrameData;
+  vision: LiveVisionData;
+  thumbnail?: string;
 }
 
 export interface LiveVisionData {
@@ -85,6 +98,7 @@ export interface LiveShootPluginInterface {
   setZoom(options: { factor: number }): Promise<{ zoom: number }>;
   focusAt(options: { x: number; y: number }): Promise<void>;
   capturePhoto(): Promise<LivePhotoCaptureResult>;
+  captureProbe(options: { zoom: number }): Promise<LiveProbeCaptureResult>;
   startRecording(): Promise<{ audio: boolean }>;
   stopRecording(): Promise<LiveVideoStopResult>;
   addListener(

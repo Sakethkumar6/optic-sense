@@ -1,17 +1,17 @@
-# OpticSense — Interactive Photography Studio & iOS Camera Advisor
+# OpticSense v3.0 — Chromatic iOS 27 Optical Studio & Self-Learning Camera Advisor
 
-An interactive, animation-driven photography studio and **native iOS app** themed in **Claude's warm editorial palette** (`#FAF9F5` parchment, `#D97757` terracotta, `#141413` ink, `#3D7A5A` sage), built around the **camera's optical perspective** and **Sony E-Mount cameras** (defaulting to the **Sony α6700**).
+An interactive, colorful **Claude × iOS 27 Liquid Glass** photography studio and **native iOS app** built around the camera’s optical perspective and **Sony E-Mount cameras** (defaulting to the **Sony α6700**).
 
 - **Live Web App**: https://sakethkumar6.github.io/optic-sense/
 - **Sideloadable iPhone `.ipa`**: Download **`OpticSense-iOS.ipa`** from the [GitHub Releases](https://github.com/Sakethkumar6/optic-sense/releases) page!
 
-## Highlights
+## Highlights (v3.0.0)
 
-- **Live Shoot (Photo & Video Real-Camera Advisor)**: Open your iPhone camera inside OpticSense to meter real ambient light (`EV100`, `ISO`, `Shutter`, `Kelvin`, gyro stability & motion) and detect what you are shooting via on-device **Apple Vision** (groups of 4+ faces, portraits, wildlife/animals, action, water, night, indoor warm light). Get instant, exact settings to dial on your **Sony α6700** (or any of 10 Sony bodies) — including 180° cinema shutter rules (`1/50s` at `24p`, `1/125s` at `60p`), automatic ND filter calculation, Dual Base ISO targeting, and Sony AI Autofocus modes — while capturing real Photos & Videos straight into your Photos library with a persistent Shot Log.
-- **iOS 26 Liquid Glass Navigation & Native Haptics**: Refractive floating Liquid Glass bottom capsule (`Journey`, `Lab`, `Scenarios`, `Sony`) with a spring-gliding active glass lens droplet, a detached circular Liquid Glass **Live** camera orb, adaptive Smoked Dark Liquid Glass over the live camera feed, iOS bottom sheets with safe-area notch/home-indicator insets, and tactile native haptics (`@capacitor/haptics`).
-- **Inside-the-Camera Optical Cutaway**: Real-time animated light rays, moving focus lens group, ND filter plate, front-on **9-blade mechanical aperture iris**, shutter flash, **APS-C vs. Full-Frame** sensor box, IBIS stabilization indicators, and ISO signal gain visualizer.
-- **10 Sony E-Mount Camera Bodies**: Defaulting to **Sony α6700**, plus **α6400**, **ZV-E10 II**, **FX30**, **α7C II**, **α7 IV**, **α7R V**, **α7S III**, **α9 III** *(Global Shutter)*, and **α1 II** — with a true-scale E-Mount Sensor Comparator.
-- **9-Step Guided Beginner Journey & 12 Real-World Scenarios**: Group Photo (5+ people), Heavy Rain, Night City, Golden Morning, Pitch Dark / Milky Way Astro, Wildlife & Fast Animals, National Parks, Flowing Waterfalls (ND filter), Creamy Bokeh Portrait, Fast Sports (Rolling vs. Global Shutter), Harsh Midday Sun, and Indoor Candlelit Event.
+- **Vibrant Chromatic Claude × iOS 27 Liquid Glass UI**: Luminous Sunset Coral, Plum-Indigo, Emerald, Ocean Teal, and Golden Marigold chromatic backdrop refracting through translucent Liquid Glass panels, floating 3-tab bottom dock (`Journey · History · AI Brain`) with a gliding glass lens droplet, detached circular **Live** camera orb, adaptive Smoked Dark glass over live camera feeds, and native iOS haptics (`@capacitor/haptics`).
+- **Multi-Shot, Multi-Zoom Live Shoot Analyzer (Photo & Video — Zero Hardcoded Presets!)**: Continuously senses multi-label real-world scene mixes (e.g., **People + Night + Nature/Hills + Water + Wildlife** simultaneously), dynamically plans `3–5` optical probes across your iPhone’s Ultrawide (`0.5×`), Wide (`1×`), Mid-Tele (`2×`), and Telephoto (`3×`) lenses via `AVFoundation` + `Apple Vision` + `CoreMotion`, fuses every probe’s spectral/EV100/depth-spread/motion telemetry, and computes continuous Sony camera dials (Aperture, Shutter / 180° cinema shutter, Dual Base ISO sweet spot, automatic ND stops, AF mode & Subject Detect, White Balance, and S-Log3/S-Cinetone/RAW Picture Profile).
+- **On-Device Self-Learning Optical Model (`AI Brain`)**: Learns and evolves from your captured multi-shot sessions and 1-tap feedback (`Perfect`, `+Brighter`, `−Darker`, `+Bokeh`, `+Sharper`, `Faster`) via on-device 12-dimension Online SGD weight matrices + cosine-similarity k-NN prototype memory.
+- **Unified Camera Journey & Specs (`Journey`)**: Full **Sony α6700** spotlight, interactive animated optical cutaway & 9-blade aperture iris, continuous smooth Liquid Glass sliders (`0` to max with tap-to-type exact numeric input), true-scale E-Mount sensor comparator, and all **10 Sony E-Mount camera bodies** (`α6700`, `α6400`, `ZV-E10 II`, `FX30`, `α7C II`, `α7 IV`, `α7R V`, `α7S III`, `α9 III`, `α1 II`).
+- **Searchable Shoot History (`History`)**: Every Photo and Video multi-shot session is automatically logged with phone sensor readings vs. Sony recommendations, live search, time-window filters (`Today`, `7 Days`, `Month`, `Year`, `All`), Photo/Video filters, and inline model training feedback.
 
 ## Sideload on iPhone (`.ipa`)
 

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { hapticLight, hapticSelection } from '../native/liveShootBridge';
 import { Pencil } from 'lucide-react';
 
+export type SliderAccent = 'coral' | 'emerald' | 'indigo' | 'teal' | 'spectrum' | 'terracotta' | 'sage';
+
 interface LiquidGlassSliderProps {
   label: string;
   icon?: React.ReactNode;
@@ -14,13 +16,74 @@ interface LiquidGlassSliderProps {
   inputPlaceholder?: string;
   helperTag?: string;
   badge?: React.ReactNode;
-  accent?: 'terracotta' | 'sage' | 'spectrum';
+  accent?: SliderAccent;
   leftLabel: string;
   centerLabel?: string;
   rightLabel: string;
   highlighted?: boolean;
   compact?: boolean;
 }
+
+const ACCENT_STYLES: Record<
+  SliderAccent,
+  {
+    track: string;
+    text: string;
+    pillBg: string;
+    thumbBar: string;
+    highlightBg: string;
+  }
+> = {
+  coral: {
+    track: 'linear-gradient(90deg, #F39B73 0%, #E56A43 60%, #D04868 100%)',
+    text: 'text-[#B84220]',
+    pillBg: 'bg-[#FFF0EA]/90 hover:bg-[#FFE3D7] border-[#F5C5B3]',
+    thumbBar: 'bg-[#E56A43]',
+    highlightBg: 'bg-[#FFEBE3]/70',
+  },
+  terracotta: {
+    track: 'linear-gradient(90deg, #F39B73 0%, #E56A43 60%, #D04868 100%)',
+    text: 'text-[#B84220]',
+    pillBg: 'bg-[#FFF0EA]/90 hover:bg-[#FFE3D7] border-[#F5C5B3]',
+    thumbBar: 'bg-[#E56A43]',
+    highlightBg: 'bg-[#FFEBE3]/70',
+  },
+  emerald: {
+    track: 'linear-gradient(90deg, #43C292 0%, #1F9668 60%, #128A8A 100%)',
+    text: 'text-[#156E4C]',
+    pillBg: 'bg-[#E3F8F0]/90 hover:bg-[#D1F3E6] border-[#A8E3CC]',
+    thumbBar: 'bg-[#1F9668]',
+    highlightBg: 'bg-[#E2F7EF]/70',
+  },
+  sage: {
+    track: 'linear-gradient(90deg, #43C292 0%, #1F9668 60%, #128A8A 100%)',
+    text: 'text-[#156E4C]',
+    pillBg: 'bg-[#E3F8F0]/90 hover:bg-[#D1F3E6] border-[#A8E3CC]',
+    thumbBar: 'bg-[#1F9668]',
+    highlightBg: 'bg-[#E2F7EF]/70',
+  },
+  indigo: {
+    track: 'linear-gradient(90deg, #8B76E0 0%, #5B46B3 65%, #8C4BA8 100%)',
+    text: 'text-[#473399]',
+    pillBg: 'bg-[#EFEAFF]/90 hover:bg-[#E3DBFF] border-[#C9BCFA]',
+    thumbBar: 'bg-[#5B46B3]',
+    highlightBg: 'bg-[#EFEAFF]/70',
+  },
+  teal: {
+    track: 'linear-gradient(90deg, #32B8B8 0%, #128A8A 65%, #2C67A8 100%)',
+    text: 'text-[#0E6B6B]',
+    pillBg: 'bg-[#E0F5F6]/90 hover:bg-[#CEEEF0] border-[#A5DDE0]',
+    thumbBar: 'bg-[#128A8A]',
+    highlightBg: 'bg-[#E0F5F6]/70',
+  },
+  spectrum: {
+    track: 'linear-gradient(90deg, #3F8BE0 0%, #7AC4C4 28%, #FAF5EC 50%, #F4B24E 76%, #E56A43 100%)',
+    text: 'text-[#171514]',
+    pillBg: 'bg-white/85 hover:bg-white border-white/95',
+    thumbBar: 'bg-[#5B46B3]',
+    highlightBg: 'bg-[#FFF4E5]/70',
+  },
+};
 
 export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
   label,
@@ -34,7 +97,7 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
   inputPlaceholder,
   helperTag,
   badge,
-  accent = 'terracotta',
+  accent = 'coral',
   leftLabel,
   centerLabel,
   rightLabel,
@@ -54,6 +117,7 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
   const clampedNorm = Math.max(0, Math.min(1, normalizedValue));
   const sliderInt = Math.round(clampedNorm * 1000);
   const fillPct = clampedNorm * 100;
+  const theme = ACCENT_STYLES[accent] ?? ACCENT_STYLES.coral;
 
   const commitDraft = () => {
     if (draft.trim().length > 0) {
@@ -63,33 +127,23 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
     setEditing(false);
   };
 
-  const trackFillGradient =
-    accent === 'sage'
-      ? 'linear-gradient(90deg, #4E916D 0%, #387354 100%)'
-      : accent === 'spectrum'
-      ? 'linear-gradient(90deg, #6A8FB5 0%, #EFEBE1 48%, #D97757 100%)'
-      : 'linear-gradient(90deg, #E39173 0%, #D97757 100%)';
-
-  const valueTextColor =
-    accent === 'sage' ? 'text-[#27583E]' : accent === 'spectrum' ? 'text-[#1A1917]' : 'text-[#A34424]';
-
   return (
     <div
       className={`${compact ? 'py-2.5' : 'py-3'} ${
-        highlighted ? 'px-3 -mx-3 rounded-2xl bg-[#FCF1EB]/65' : ''
+        highlighted ? `px-3 -mx-3 rounded-2xl ${theme.highlightBg}` : ''
       }`}
     >
       {/* Top Row: Label + Direct Tap-to-Type Value Pill */}
       <div className="flex items-center justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[#57554F] shrink-0">{icon}</span>
-          <span className="text-[13px] font-semibold text-[#1A1917] truncate">{label}</span>
+          <span className="shrink-0">{icon}</span>
+          <span className="text-[13px] font-semibold text-[#171514] truncate">{label}</span>
           {badge}
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
           {helperTag && (
-            <span className="hidden sm:inline text-xs text-[#57554F]">{helperTag}</span>
+            <span className="hidden sm:inline text-xs font-medium text-[#4C4943]">{helperTag}</span>
           )}
 
           {editing ? (
@@ -110,7 +164,7 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
                   setEditing(false);
                 }
               }}
-              className="w-22 px-2.5 py-0.5 rounded-full liquid-glass-input tabular-nums text-[13px] font-semibold text-[#1A1917] text-right focus:outline-none"
+              className="w-24 px-2.5 py-0.5 rounded-full liquid-glass-input tabular-nums text-[13px] font-semibold text-[#171514] text-right focus:outline-none"
             />
           ) : (
             <button
@@ -121,31 +175,28 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
                 setEditing(true);
               }}
               title={`Tap to type an exact ${label} value`}
-              className="group inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F0E7] hover:bg-[#EAE5D9] border border-[#E5E1D6] cursor-text ios-press"
+              className={`group inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border cursor-text ios-press ${theme.pillBg}`}
             >
-              <span className={`tabular-nums text-[13px] font-semibold ${valueTextColor}`}>
+              <span className={`tabular-nums text-[13px] font-bold ${theme.text}`}>
                 {displayValue}
               </span>
               <Pencil
                 strokeWidth={1.75}
-                className="w-3 h-3 text-[#57554F] opacity-60 group-hover:opacity-100 group-hover:text-[#A34424] transition-opacity duration-150"
+                className="w-3 h-3 text-[#4C4943] opacity-65 group-hover:opacity-100 transition-opacity duration-150"
               />
             </button>
           )}
         </div>
       </div>
 
-      {/* Continuous iOS 26/27 Liquid Glass Glide Track & Stretchy Droplet Thumb */}
+      {/* Continuous iOS 27 Liquid Glass Glide Track & Stretchy Droplet Thumb */}
       <div className="relative h-7 flex items-center select-none touch-none">
         <div
           className={`relative w-full rounded-full overflow-hidden transition-[height] duration-150 ${
-            dragging ? 'h-2.5' : 'h-1.5'
+            dragging ? 'h-2.5' : 'h-2'
           }`}
           style={{
-            background:
-              accent === 'spectrum'
-                ? 'linear-gradient(90deg, rgba(106,143,181,0.72) 0%, rgba(240,236,227,0.95) 48%, rgba(217,119,87,0.82) 100%)'
-                : '#E4DFD3',
+            background: accent === 'spectrum' ? theme.track : 'rgba(23, 21, 20, 0.1)',
           }}
         >
           {accent !== 'spectrum' && (
@@ -153,13 +204,13 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
               className="absolute inset-y-0 left-0 rounded-full"
               style={{
                 width: `${fillPct}%`,
-                background: trackFillGradient,
+                background: theme.track,
               }}
             />
           )}
         </div>
 
-        {/* Refractive iOS 26/27 Liquid Glass Pill Thumb */}
+        {/* Refractive iOS 27 Liquid Glass Pill Thumb */}
         <div
           aria-hidden="true"
           className="absolute top-1/2 pointer-events-none"
@@ -174,11 +225,11 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
               dragging ? 'liquid-slider-thumb-dragging' : 'liquid-slider-thumb'
             }`}
           >
-            <span className="absolute top-0.5 inset-x-1.5 h-1.5 rounded-full bg-gradient-to-b from-white/90 to-transparent" />
+            <span className="absolute top-0.5 inset-x-1.5 h-1.5 rounded-full bg-gradient-to-b from-white/95 to-transparent" />
             <span
               className={`w-0.5 h-2.5 rounded-full transition-opacity duration-150 ${
-                dragging ? 'opacity-90' : 'opacity-50'
-              } ${accent === 'sage' ? 'bg-[#387354]' : 'bg-[#D97757]'}`}
+                dragging ? 'opacity-95' : 'opacity-65'
+              } ${theme.thumbBar}`}
             />
           </div>
         </div>
@@ -202,10 +253,10 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
         />
       </div>
 
-      {/* Bottom Scale Reference Labels (WCAG AA+ contrast, sentence case) */}
-      <div className="flex justify-between text-[11.5px] tabular-nums text-[#57554F] mt-0.5">
+      {/* Bottom Scale Reference Labels */}
+      <div className="flex justify-between text-[11.5px] tabular-nums text-[#4C4943] mt-0.5">
         <span>{leftLabel}</span>
-        {centerLabel && <span className="truncate px-1.5">{centerLabel}</span>}
+        {centerLabel && <span className="truncate px-1.5 font-medium">{centerLabel}</span>}
         <span>{rightLabel}</span>
       </div>
     </div>

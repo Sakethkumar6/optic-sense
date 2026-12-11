@@ -71,10 +71,10 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
   }, [settings.iso]);
 
   const beamOpacity = Math.max(
-    0.18,
+    0.22,
     Math.min(
-      0.85,
-      (0.28 + irisOpenness * 0.55) * (settings.ndFilterStops === 6 ? 0.35 : settings.ndFilterStops === 3 ? 0.62 : 1)
+      0.9,
+      (0.32 + irisOpenness * 0.56) * (settings.ndFilterStops === 6 ? 0.35 : settings.ndFilterStops === 3 ? 0.62 : 1)
     )
   );
 
@@ -82,12 +82,23 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
     highlightPart === part || highlightPart === 'overview' || highlightPart === 'triangle';
 
   return (
-    <div className="surface-panel rounded-[24px] overflow-hidden">
-      <div className="px-5 py-3 border-b border-[#E5E1D6] flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[14px] font-semibold text-[#1A1917]">
-          Inside your {camera.shortName}
-        </h2>
-        <div className="text-xs tabular-nums text-[#57554F]">
+    <div className="glass-panel rounded-[28px] overflow-hidden">
+      <div className="px-5 py-3.5 border-b border-black/8 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span
+            className="w-2.5 h-2.5 rounded-full"
+            style={{
+              background:
+                camera.sensorFormat === 'APS-C'
+                  ? 'linear-gradient(135deg, #E56A43, #D04868)'
+                  : 'linear-gradient(135deg, #5B46B3, #128A8A)',
+            }}
+          />
+          <h2 className="text-[14.5px] font-bold text-[#171514]">
+            Live optical path — {camera.name}
+          </h2>
+        </div>
+        <div className="text-xs tabular-nums font-medium text-[#4C4943]">
           {camera.sensorFormat} ({camera.cropFactor}×) · {settings.focalLengthMm}mm ({telemetry.effectiveFocalMm}mm eq)
           {camera.hasGlobalShutter ? ' · Global shutter' : ''}
         </div>
@@ -95,48 +106,54 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
 
       <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
         {/* Side Cross-Section Optical Path SVG */}
-        <div className="lg:col-span-7 relative rounded-2xl bg-[#F7F5EE] border border-[#E5E1D6] p-2">
+        <div className="lg:col-span-7 relative rounded-2xl bg-gradient-to-br from-white/80 via-[#FFF8F2]/75 to-[#F3EEFF]/80 border border-white/90 p-2.5 shadow-inner">
           <svg viewBox="0 0 540 185" className="w-full h-auto block" role="img" aria-label="Camera optical path cutaway">
             <defs>
-              <linearGradient id="claudeLightCone" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#E5987B" stopOpacity={beamOpacity * 0.52} />
-                <stop offset="55%" stopColor="#D97757" stopOpacity={beamOpacity * 0.72} />
-                <stop offset="100%" stopColor="#5FA880" stopOpacity={beamOpacity * 0.85} />
+              <linearGradient id="prismLightCone" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#F4B24E" stopOpacity={beamOpacity * 0.62} />
+                <stop offset="42%" stopColor="#E56A43" stopOpacity={beamOpacity * 0.78} />
+                <stop offset="76%" stopColor="#7C5CD6" stopOpacity={beamOpacity * 0.76} />
+                <stop offset="100%" stopColor="#16A098" stopOpacity={beamOpacity * 0.9} />
               </linearGradient>
-              <linearGradient id="claudeGlass" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#F5E6DC" stopOpacity="0.92" />
-                <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.72" />
-                <stop offset="100%" stopColor="#E4CEBE" stopOpacity="0.9" />
+              <linearGradient id="prismGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#D6F4F7" stopOpacity="0.92" />
+                <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.82" />
+                <stop offset="100%" stopColor="#E9DDFF" stopOpacity="0.9" />
               </linearGradient>
-              <linearGradient id="claudeBody" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#2B2926" />
-                <stop offset="100%" stopColor="#141413" />
+              <linearGradient id="cameraBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#2A2538" />
+                <stop offset="100%" stopColor="#15131E" />
+              </linearGradient>
+              <linearGradient id="eMountRing" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#F38A5B" />
+                <stop offset="50%" stopColor="#E56A43" />
+                <stop offset="100%" stopColor="#D04868" />
               </linearGradient>
             </defs>
 
             <polygon
               points={`8,${92 - incomingRayYOffset} 126,56 126,128 8,${92 + incomingRayYOffset}`}
-              fill="url(#claudeLightCone)"
-              opacity="0.45"
+              fill="url(#prismLightCone)"
+              opacity="0.48"
             />
-            <line x1="8" y1={92 - incomingRayYOffset} x2="126" y2="56" stroke="#D97757" strokeWidth="1.2" strokeDasharray="4 4" opacity="0.7" />
-            <line x1="8" y1={92 + incomingRayYOffset} x2="126" y2="128" stroke="#D97757" strokeWidth="1.2" strokeDasharray="4 4" opacity="0.7" />
-            <line x1="8" y1="92" x2="432" y2="92" stroke="#D97757" strokeWidth="1" strokeDasharray="3 5" opacity="0.32" />
+            <line x1="8" y1={92 - incomingRayYOffset} x2="126" y2="56" stroke="#E56A43" strokeWidth="1.4" strokeDasharray="4 4" opacity="0.8" />
+            <line x1="8" y1={92 + incomingRayYOffset} x2="126" y2="128" stroke="#5B46B3" strokeWidth="1.4" strokeDasharray="4 4" opacity="0.8" />
+            <line x1="8" y1="92" x2="432" y2="92" stroke="#128A8A" strokeWidth="1" strokeDasharray="3 5" opacity="0.4" />
 
             {/* Lens Barrel Outer Casing */}
-            <rect x="112" y="34" width="218" height="116" rx="10" fill="url(#claudeBody)" stroke="#44413C" strokeWidth="1.5" />
-            <rect x="122" y="42" width="198" height="100" rx="5" fill="#181715" />
+            <rect x="112" y="34" width="218" height="116" rx="10" fill="url(#cameraBodyGrad)" stroke="#4C4563" strokeWidth="1.5" />
+            <rect x="122" y="42" width="198" height="100" rx="5" fill="#171522" />
 
             {/* Sony Camera Body Chamber */}
             <path
               d="M 326 24 L 466 24 Q 478 24 478 36 L 478 148 Q 478 160 466 160 L 326 160 Z"
-              fill="url(#claudeBody)"
-              stroke="#44413C"
+              fill="url(#cameraBodyGrad)"
+              stroke="#4C4563"
               strokeWidth="1.5"
             />
-            <rect x="330" y="36" width="114" height="112" rx="6" fill="#121110" />
-            {/* Sony E-Mount Terracotta Signature Ring */}
-            <rect x="323" y="42" width="5" height="100" rx="2" fill="#D97757" />
+            <rect x="330" y="36" width="114" height="112" rx="6" fill="#111018" />
+            {/* Signature Sunset Coral Sony E-Mount Ring */}
+            <rect x="323" y="42" width="5.5" height="100" rx="2.5" fill="url(#eMountRing)" />
 
             {/* ND Filter Plate */}
             {settings.ndFilterStops > 0 && (
@@ -147,57 +164,62 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
                   width="8"
                   height="104"
                   rx="2"
-                  fill="#262522"
-                  fillOpacity={settings.ndFilterStops === 6 ? 0.8 : 0.5}
-                  stroke="#D97757"
-                  strokeWidth="1.2"
+                  fill="#252136"
+                  fillOpacity={settings.ndFilterStops === 6 ? 0.85 : 0.55}
+                  stroke="#5B46B3"
+                  strokeWidth="1.3"
                 />
-                <text x="104" y="28" textAnchor="middle" fill="#B85636" fontSize="9.5" fontWeight="700">
+                <text x="104" y="28" textAnchor="middle" fill="#473399" fontSize="9.5" fontWeight="700">
                   ND{settings.ndFilterStops === 6 ? '64' : '8'}
                 </text>
               </g>
             )}
 
-            {/* Internal Light Cone */}
+            {/* Internal Chromatic Light Cone */}
             <polygon
               points={`136,56 236,${92 - apertureGapHalf} 236,${92 + apertureGapHalf} 136,128`}
-              fill="url(#claudeLightCone)"
+              fill="url(#prismLightCone)"
             />
             <polygon
               points={`242,${92 - apertureGapHalf} 428,${92 - sensorHeightSvg / 2} 428,${92 + sensorHeightSvg / 2} 242,${92 + apertureGapHalf}`}
-              fill="url(#claudeLightCone)"
+              fill="url(#prismLightCone)"
             />
 
-            {/* Animated Traveling Light Photons */}
-            {[0, 1, 2, 3].map((idx) => (
-              <circle key={idx} r="2.6" fill={idx % 2 === 0 ? '#FAF9F5' : '#8FD1AA'} opacity="0.92">
+            {/* Animated Traveling Chromatic Photons */}
+            {[
+              { idx: 0, fill: '#FFD27F' },
+              { idx: 1, fill: '#FF8A65' },
+              { idx: 2, fill: '#B39DDB' },
+              { idx: 3, fill: '#64E3D6' },
+            ].map(({ idx, fill }) => (
+              <circle key={idx} r="2.8" fill={fill} opacity="0.96">
                 <animate
                   attributeName="cx"
                   values="22;138;238;426"
-                  dur={`${Math.max(0.9, 1.8 - irisOpenness * 0.6)}s`}
-                  begin={`${idx * 0.35}s`}
+                  dur={`${Math.max(0.85, 1.7 - irisOpenness * 0.55)}s`}
+                  begin={`${idx * 0.34}s`}
                   repeatCount="indefinite"
                 />
                 <animate
                   attributeName="cy"
                   values={`${92 + (idx - 1.5) * (incomingRayYOffset * 0.35)};${92 + (idx - 1.5) * 14};${92 + (idx - 1.5) * (apertureGapHalf * 0.45)};${92 + (idx - 1.5) * (sensorHeightSvg * 0.25)}`}
-                  dur={`${Math.max(0.9, 1.8 - irisOpenness * 0.6)}s`}
-                  begin={`${idx * 0.35}s`}
+                  dur={`${Math.max(0.85, 1.7 - irisOpenness * 0.55)}s`}
+                  begin={`${idx * 0.34}s`}
                   repeatCount="indefinite"
                 />
               </circle>
             ))}
 
             {/* Front Convex Lens Element */}
-            <path d="M 134 48 Q 148 92 134 136 L 126 136 Q 134 92 126 48 Z" fill="url(#claudeGlass)" stroke="#D97757" strokeWidth="1.2" />
+            <path d="M 134 48 Q 148 92 134 136 L 126 136 Q 134 92 126 48 Z" fill="url(#prismGlass)" stroke="#128A8A" strokeWidth="1.3" />
 
             {/* Moving Focus Lens Group */}
             <g transform={`translate(${focusShiftX.toFixed(1)}, 0)`}>
               <path
                 d="M 184 52 Q 194 92 184 132 L 176 132 Q 168 92 176 52 Z"
-                fill="url(#claudeGlass)"
-                stroke={isHighlighted('autofocus') || isHighlighted('focal') ? '#5FA880' : '#E5987B'}
-                strokeWidth="1.4"
+                fill="url(#prismGlass)"
+                stroke={isHighlighted('autofocus') || isHighlighted('focal') ? '#1F9668' : '#7C5CD6'}
+                strokeWidth="1.5"
               />
             </g>
 
@@ -209,9 +231,9 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
                 width="10"
                 height={Math.max(4, 49 - apertureGapHalf)}
                 rx="2"
-                fill={isHighlighted('aperture') ? '#D97757' : '#6B6860'}
+                fill={isHighlighted('aperture') ? '#E56A43' : '#5E5875'}
                 stroke="#FAF9F5"
-                strokeWidth="0.8"
+                strokeWidth="0.9"
               />
               <rect
                 x="234"
@@ -219,18 +241,18 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
                 width="10"
                 height={Math.max(4, 49 - apertureGapHalf)}
                 rx="2"
-                fill={isHighlighted('aperture') ? '#D97757' : '#6B6860'}
+                fill={isHighlighted('aperture') ? '#E56A43' : '#5E5875'}
                 stroke="#FAF9F5"
-                strokeWidth="0.8"
+                strokeWidth="0.9"
               />
             </g>
 
             {/* Rear Glass Element */}
-            <path d="M 294 54 Q 284 92 294 130 L 302 130 Q 296 92 302 54 Z" fill="url(#claudeGlass)" stroke="#D97757" strokeWidth="1.1" />
+            <path d="M 294 54 Q 284 92 294 130 L 302 130 Q 296 92 302 54 Z" fill="url(#prismGlass)" stroke="#5B46B3" strokeWidth="1.2" />
 
             {/* Shutter Curtain Track */}
             <g>
-              <rect x="406" y="42" width="6" height="100" rx="2" fill="#262522" stroke="#5E5D59" strokeWidth="1" />
+              <rect x="406" y="42" width="6" height="100" rx="2" fill="#231F30" stroke="#625A7A" strokeWidth="1" />
               {shutterPulseKey > 0 && (
                 <rect
                   key={shutterPulseKey}
@@ -239,29 +261,29 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
                   width="6"
                   height="100"
                   rx="2"
-                  fill={camera.hasGlobalShutter ? '#5FA880' : '#D97757'}
+                  fill={camera.hasGlobalShutter ? '#43C292' : '#E56A43'}
                 >
                   <animate attributeName="opacity" values="1;0" dur="0.32s" fill="freeze" />
                 </rect>
               )}
-              <circle cx="409" cy="92" r="2.4" fill={isHighlighted('shutter') ? '#5FA880' : '#A6A298'} />
+              <circle cx="409" cy="92" r="2.5" fill={isHighlighted('shutter') ? '#43C292' : '#A6A298'} />
             </g>
 
             {/* Sensor Plane + Full-Frame Reference Outline */}
             <g>
-              <rect x="426" y={92 - 28} width="12" height="56" rx="2" fill="none" stroke="#5E5D59" strokeWidth="1" strokeDasharray="2 2" />
+              <rect x="426" y={92 - 28} width="12" height="56" rx="2" fill="none" stroke="#6B6485" strokeWidth="1" strokeDasharray="2 2" />
               <rect
                 x="426"
                 y={92 - sensorHeightSvg / 2}
                 width="12"
                 height={sensorHeightSvg}
                 rx="2"
-                fill={camera.sensorFormat === 'Full-Frame' ? '#3D7A5A' : '#D97757'}
-                stroke="#FAF9F5"
+                fill={camera.sensorFormat === 'Full-Frame' ? '#1F9668' : '#E56A43'}
+                stroke="#FFFFFF"
                 strokeWidth="1.2"
               />
               {settings.ibisEnabled && camera.ibisStops > 0 && (
-                <g stroke="#6BC094" strokeWidth="1.5" strokeLinecap="round">
+                <g stroke="#45D19E" strokeWidth="1.7" strokeLinecap="round">
                   <line x1="432" y1={92 - sensorHeightSvg / 2 - 9} x2="432" y2={92 - sensorHeightSvg / 2 - 3} />
                   <line x1="432" y1={92 + sensorHeightSvg / 2 + 3} x2="432" y2={92 + sensorHeightSvg / 2 + 9} />
                 </g>
@@ -276,15 +298,15 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
                 width="22"
                 height="60"
                 rx="4"
-                fill={camera.hasAIChip ? '#3A261E' : '#262522'}
-                stroke={camera.hasAIChip ? '#D97757' : '#5E5D59'}
-                strokeWidth="1.2"
+                fill={camera.hasAIChip ? '#3A245E' : '#252232'}
+                stroke={camera.hasAIChip ? '#A88BFF' : '#5E5875'}
+                strokeWidth="1.3"
               />
               <text
                 x="459"
                 y="95"
                 textAnchor="middle"
-                fill="#FAF9F5"
+                fill="#FFFFFF"
                 fontSize="8.5"
                 fontWeight="700"
                 transform="rotate(-90 459 95)"
@@ -295,7 +317,7 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
 
             {/* Live ISO Signal Gain Bars */}
             <g transform="translate(486, 48)">
-              <text x="24" y="-6" textAnchor="middle" fill="#6F6D66" fontSize="8.5" fontWeight="700">
+              <text x="24" y="-6" textAnchor="middle" fill="#8B76E0" fontSize="8.5" fontWeight="700">
                 ISO GAIN
               </text>
               {[0, 1, 2, 3, 4, 5].map((bar) => {
@@ -312,35 +334,35 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
                     rx="2"
                     fill={
                       telemetry.isAtDualBaseIsoSweetSpot
-                        ? '#3D7A5A'
+                        ? '#1F9668'
                         : noisy
-                        ? '#B87D28'
-                        : '#D97757'
+                        ? '#D98A1C'
+                        : '#5B46B3'
                     }
-                    opacity={0.88}
+                    opacity={0.9}
                   />
                 );
               })}
-              <text x="24" y="96" textAnchor="middle" fill="#141413" fontSize="9.5" fontWeight="700" className="font-mono-tech">
+              <text x="24" y="96" textAnchor="middle" fill="currentColor" fontSize="9.5" fontWeight="700" className="font-mono-tech">
                 {settings.iso}
               </text>
             </g>
 
             {/* Component Labels */}
-            <g fontSize="9.5" fontWeight="600" textAnchor="middle">
-              <text x="58" y="175" fill="#B85636">
+            <g fontSize="9.5" fontWeight="700" textAnchor="middle">
+              <text x="58" y="175" fill="#E56A43">
                 FOV {telemetry.horizontalFovDeg}°
               </text>
-              <text x="176" y="175" fill="#6F6D66">
+              <text x="176" y="175" fill="#16A098">
                 Focus {formatDistance(telemetry.actualFocusDistanceM)}
               </text>
-              <text x="239" y="175" fill={isHighlighted('aperture') ? '#B85636' : '#141413'}>
+              <text x="239" y="175" fill="#E56A43">
                 Iris {formatAperture(settings.aperture)}
               </text>
-              <text x="382" y="175" fill={isHighlighted('shutter') ? '#3D7A5A' : '#141413'}>
+              <text x="382" y="175" fill="#2AA672">
                 {formatShutter(settings.shutterSeconds)}
               </text>
-              <text x="436" y="175" fill="#3D7A5A">
+              <text x="436" y="175" fill="#8B76E0">
                 {camera.sensorFormat === 'Full-Frame' ? 'FF' : 'APS-C'}
               </text>
             </g>
@@ -348,30 +370,30 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
         </div>
 
         {/* Front-On 9-Blade Aperture Iris + Sensor Size Comparator */}
-        <div className="lg:col-span-5 grid grid-cols-2 divide-x divide-[#EAE6DC] rounded-2xl bg-[#F7F5EE] border border-[#E5E1D6]">
-          <div className="p-3 flex flex-col items-center justify-between">
-            <div className="w-full flex items-center justify-between text-xs font-semibold text-[#1A1917]">
+        <div className="lg:col-span-5 grid grid-cols-2 gap-3">
+          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#FFF0E8]/90 to-[#FFE6EE]/75 border border-white/90 flex flex-col items-center justify-between">
+            <div className="w-full flex items-center justify-between text-xs font-bold text-[#171514]">
               <span>Aperture iris</span>
-              <span className="tabular-nums text-[#A34424]">{formatAperture(settings.aperture)}</span>
+              <span className="tabular-nums text-[#B84220]">{formatAperture(settings.aperture)}</span>
             </div>
 
-            <svg viewBox="0 0 112 112" className="w-24 h-24 my-1">
-              <circle cx="56" cy="56" r="47" fill="#1A1917" stroke="#D5CFC1" strokeWidth="2.5" />
-              <circle cx="56" cy="56" r={irisBlades.innerR + 2} fill="#FAF9F5" opacity={0.95} />
-              <circle cx="56" cy="56" r={irisBlades.innerR * 0.72} fill="#D97757" opacity={0.28} />
+            <svg viewBox="0 0 112 112" className="w-24 h-24 my-1.5">
+              <circle cx="56" cy="56" r="47" fill="#171522" stroke="#F4B24E" strokeWidth="2.4" />
+              <circle cx="56" cy="56" r={irisBlades.innerR + 2} fill="#FFFFFF" opacity={0.96} />
+              <circle cx="56" cy="56" r={irisBlades.innerR * 0.72} fill="#E56A43" opacity={0.35} />
               {irisBlades.blades.map((d, idx) => (
                 <path
                   key={idx}
                   d={d}
-                  fill={idx % 2 === 0 ? '#262522' : '#32302C'}
-                  stroke="#57554F"
+                  fill={idx % 2 === 0 ? '#242033' : '#312A45'}
+                  stroke="#7D729C"
                   strokeWidth="0.9"
                 />
               ))}
-              <circle cx="56" cy="56" r="45" fill="none" stroke="#D97757" strokeWidth="1.6" opacity="0.55" />
+              <circle cx="56" cy="56" r="45" fill="none" stroke="#E56A43" strokeWidth="1.8" opacity="0.7" />
             </svg>
 
-            <div className="text-xs text-center text-[#57554F] leading-tight">
+            <div className="text-xs font-semibold text-center text-[#9A3A1B] leading-tight">
               {settings.aperture <= 2.2
                 ? 'Wide open · Bokeh'
                 : settings.aperture <= 5.6
@@ -380,24 +402,24 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
             </div>
           </div>
 
-          <div className="p-3 flex flex-col items-center justify-between">
-            <div className="w-full flex items-center justify-between text-xs font-semibold text-[#1A1917]">
+          <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#E4F7F2]/90 to-[#EDE8FF]/80 border border-white/90 flex flex-col items-center justify-between">
+            <div className="w-full flex items-center justify-between text-xs font-bold text-[#171514]">
               <span>Sensor size</span>
-              <span className="tabular-nums text-[#27583E]">{camera.megapixels}MP</span>
+              <span className="tabular-nums text-[#156E4C]">{camera.megapixels}MP</span>
             </div>
 
-            <svg viewBox="0 0 120 90" className="w-28 h-24 my-0.5">
-              <circle cx="60" cy="45" r="41" fill="#EFEBE1" stroke="#D5CFC1" strokeWidth="1.2" strokeDasharray="3 3" />
+            <svg viewBox="0 0 120 90" className="w-28 h-24 my-1">
+              <circle cx="60" cy="45" r="41" fill="rgba(140,130,185,0.14)" stroke="#9B8AD4" strokeWidth="1.3" strokeDasharray="3 3" />
               <rect
                 x="24"
                 y="21"
                 width="72"
                 height="48"
                 rx="3"
-                fill={camera.sensorFormat === 'Full-Frame' ? '#387354' : '#FFFFFF'}
-                fillOpacity={camera.sensorFormat === 'Full-Frame' ? 0.2 : 0.76}
-                stroke={camera.sensorFormat === 'Full-Frame' ? '#387354' : '#8E8A80'}
-                strokeWidth={camera.sensorFormat === 'Full-Frame' ? 2 : 1.2}
+                fill={camera.sensorFormat === 'Full-Frame' ? '#1F9668' : 'rgba(140,130,185,0.14)'}
+                fillOpacity={camera.sensorFormat === 'Full-Frame' ? 0.28 : 1}
+                stroke={camera.sensorFormat === 'Full-Frame' ? '#2AA672' : '#9B8AD4'}
+                strokeWidth={camera.sensorFormat === 'Full-Frame' ? 2.2 : 1.2}
                 strokeDasharray={camera.sensorFormat === 'Full-Frame' ? undefined : '3 2'}
               />
               <rect
@@ -406,12 +428,12 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
                 width="48"
                 height="32"
                 rx="2.5"
-                fill={camera.sensorFormat === 'APS-C' ? '#D97757' : 'none'}
-                fillOpacity={camera.sensorFormat === 'APS-C' ? 0.22 : 0}
-                stroke={camera.sensorFormat === 'APS-C' ? '#D97757' : '#D5CFC1'}
+                fill={camera.sensorFormat === 'APS-C' ? '#E56A43' : 'none'}
+                fillOpacity={camera.sensorFormat === 'APS-C' ? 0.28 : 0}
+                stroke={camera.sensorFormat === 'APS-C' ? '#E56A43' : '#C8C2DC'}
                 strokeWidth={camera.sensorFormat === 'APS-C' ? 2.2 : 1}
               />
-              <text x="60" y="17" textAnchor="middle" fontSize="8" fill="#57554F" fontWeight="600">
+              <text x="60" y="17" textAnchor="middle" fontSize="8" fill="#8B76E0" fontWeight="700">
                 Full-Frame 1.0×
               </text>
               <text
@@ -420,20 +442,17 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
                 textAnchor="middle"
                 fontSize="9"
                 fontWeight="700"
-                fill={camera.sensorFormat === 'APS-C' ? '#A34424' : '#27583E'}
+                fill={camera.sensorFormat === 'APS-C' ? '#E56A43' : '#2AA672'}
               >
                 {camera.sensorFormat === 'APS-C' ? 'APS-C 1.5×' : 'Full-Frame'}
               </text>
-              <text x="60" y="83" textAnchor="middle" fontSize="8" fill="#57554F" className="tabular-nums">
+              <text x="60" y="83" textAnchor="middle" fontSize="8" fill="currentColor" opacity="0.78" className="tabular-nums font-semibold">
                 {camera.sensorWidthMm}×{camera.sensorHeightMm}mm
               </text>
             </svg>
 
-            <div className="text-xs text-center text-[#57554F] leading-tight">
-              IBIS:{' '}
-              <span className="font-semibold text-[#27583E]">
-                {camera.ibisStops > 0 ? `${camera.ibisStops} stops` : 'None'}
-              </span>
+            <div className="text-xs font-semibold text-center text-[#156E4C] leading-tight">
+              IBIS: {camera.ibisStops > 0 ? `${camera.ibisStops} stops` : 'None'}
             </div>
           </div>
         </div>

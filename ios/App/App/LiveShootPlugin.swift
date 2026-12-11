@@ -33,6 +33,7 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
         CAPPluginMethod(name: "setZoom", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "focusAt", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "capturePhoto", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "captureProbe", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startRecording", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stopRecording", returnType: CAPPluginReturnPromise),
     ]
@@ -82,6 +83,8 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
     private var recordThumbnail: String?
 
     private var pendingPhotoCall: CAPPluginCall?
+    private var pendingProbeCall: CAPPluginCall?
+    private var wideZoomBase: CGFloat = 1.0
 
     // MARK: - Plugin methods
 
@@ -158,10 +161,11 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
             do {
                 try d.lockForConfiguration()
                 let maxZoom = min(d.maxAvailableVideoZoomFactor, 10.0)
-                let factor = max(d.minAvailableVideoZoomFactor, min(requested, maxZoom))
+                let scaled = requested * self.wideZoomBase
+                let factor = max(d.minAvailableVideoZoomFactor, min(scaled, maxZoom))
                 d.ramp(toVideoZoomFactor: factor, withRate: 8.0)
                 d.unlockForConfiguration()
-                call.resolve(["zoom": Double(factor)])
+                call.resolve(["zoom": Double(factor / max(self.wideZoomBase, 0.5))])
             } catch {
                 call.reject("Zoom failed: \(error.localizedDescription)", "ZOOM")
             }
@@ -204,6 +208,31 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
                 } catch {
                     call.reject("Focus failed: \(error.localizedDescription)", "FOCUS")
                 }
+            }
+        }
+    }
+
+    /// Captures a single multi-zoom optical probe frame (hardware zoom ramp -> settle -> spectral + EXIF + Vision analysis + thumbnail)
+    @objc func captureProbe(_ call: CAPPluginCall) {
+        let requestedLogicalZoom = CGFloat(call.getDouble("zoom") ?? 1.0)
+        sessionQueue.async {
+            guard self.session.isRunning, let d = self.device else {
+                call.reject("Camera not running", "NOT_RUNNING")
+                return
+            }
+            do {
+                try d.lockForConfiguration()
+                let maxZoom = min(d.maxAvailableVideoZoomFactor, 8.0)
+                let hwZoom = max(d.minAvailableVideoZoomFactor, min(requestedLogicalZoom * self.wideZoomBase, maxZoom))
+                d.videoZoomFactor = hwZoom
+                d.unlockForConfiguration()
+            } catch {
+                // Proceed even if zoom clamp fails
+            }
+
+            // Allow hardware AE/AF & lens switchover to settle cleanly (~260ms)
+            self.dataQueue.asyncAfter(deadline: .now() + 0.26) {
+                self.pendingProbeCall = call
             }
         }
     }
@@ -327,8 +356,18 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
         defer { session.commitConfiguration() }
 
         if videoInput == nil {
-            guard let cam = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back)
-                ?? AVCaptureDevice.default(for: .video) else {
+            let preferredTypes: [AVCaptureDevice.DeviceType] = [
+                .builtInTripleCamera,
+                .builtInDualWideCamera,
+                .builtInDualCamera,
+                .builtInWideAngleCamera,
+            ]
+            let discovery = AVCaptureDevice.DiscoverySession(
+                deviceTypes: preferredTypes,
+                mediaType: .video,
+                position: .back
+            )
+            guard let cam = discovery.devices.first ?? AVCaptureDevice.default(for: .video) else {
                 throw NSError(domain: "OpticSense", code: 1, userInfo: [NSLocalizedDescriptionKey: "No camera found"])
             }
             let input = try AVCaptureDeviceInput(device: cam)
@@ -338,6 +377,17 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
             session.addInput(input)
             videoInput = input
             device = cam
+
+            // On virtual triple/dual-wide cameras, first switchover factor is 1x Wide (min is 0.5x UltraWide!)
+            if cam.deviceType == .builtInTripleCamera || cam.deviceType == .builtInDualWideCamera,
+               let wideFactor = cam.virtualDeviceSwitchOverVideoFactors.first {
+                wideZoomBase = CGFloat(truncating: wideFactor)
+                try? cam.lockForConfiguration()
+                cam.videoZoomFactor = wideZoomBase
+                cam.unlockForConfiguration()
+            } else {
+                wideZoomBase = 1.0
+            }
         }
 
         if !session.outputs.contains(videoOutput) {
@@ -416,11 +466,12 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
 
     private func deviceInfo() -> [String: Any] {
         guard let d = device else { return [:] }
+        let base = max(Double(wideZoomBase), 1.0)
         return [
             "aperture": finite(Double(d.lensAperture)),
             "fovDeg": finite(Double(d.activeFormat.videoFieldOfView)),
-            "minZoom": finite(Double(d.minAvailableVideoZoomFactor)),
-            "maxZoom": finite(Double(min(d.maxAvailableVideoZoomFactor, 10.0))),
+            "minZoom": finite(Double(d.minAvailableVideoZoomFactor) / base),
+            "maxZoom": finite(Double(min(d.maxAvailableVideoZoomFactor, 10.0)) / base),
             "mode": currentMode,
             "audio": audioInput != nil,
         ]
@@ -491,9 +542,25 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
 
         handleRecording(sampleBuffer, pixelBuffer: pixelBuffer, pts: pts)
 
+        // Fulfill any pending multi-shot optical probe request strictly in RAM (zero photos saved or returned!)
+        if let probeCall = pendingProbeCall {
+            pendingProbeCall = nil
+            let stats = computeFrameStatsDict(pixelBuffer)
+            visionQueue.async { [weak self] in
+                guard let self = self else { return }
+                let visionDict = self.performVisionSync(pixelBuffer, classify: true)
+                let payload: [String: Any] = [
+                    "frame": stats,
+                    "vision": visionDict,
+                ]
+                probeCall.resolve(payload)
+            }
+        }
+
         frameCounter += 1
         if frameCounter % 3 == 0 {
-            emitFrameStats(pixelBuffer)
+            let stats = computeFrameStatsDict(pixelBuffer)
+            notifyListeners("frame", data: stats)
         }
 
         let now = CACurrentMediaTime()
@@ -556,10 +623,10 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
         }
     }
 
-    private func emitFrameStats(_ pixelBuffer: CVPixelBuffer) {
+    private func computeFrameStatsDict(_ pixelBuffer: CVPixelBuffer) -> [String: Any] {
         CVPixelBufferLockBaseAddress(pixelBuffer, .readOnly)
         defer { CVPixelBufferUnlockBaseAddress(pixelBuffer, .readOnly) }
-        guard let base = CVPixelBufferGetBaseAddress(pixelBuffer) else { return }
+        guard let base = CVPixelBufferGetBaseAddress(pixelBuffer) else { return [:] }
 
         let width = CVPixelBufferGetWidth(pixelBuffer)
         let height = CVPixelBufferGetHeight(pixelBuffer)
@@ -573,6 +640,14 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
         var sum: Float = 0
         var clipHigh = 0
         var clipLow = 0
+        var greenDom = 0
+        var blueCyanDom = 0
+        var warmDom = 0
+        var topSum: Float = 0
+        var topCount: Float = 0
+        var botSum: Float = 0
+        var botCount: Float = 0
+        var edgeSum: Float = 0
 
         for j in 0..<gy {
             let y = min(height - 1, (j * height + height / 2) / gy)
@@ -588,6 +663,12 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
                 hist[min(15, Int(l / 16))] += 1
                 if max(r, max(g, b)) >= 250 { clipHigh += 1 }
                 if l <= 6 { clipLow += 1 }
+                if g > r * 1.08 && g > b * 1.05 && l > 24 { greenDom += 1 }
+                if b > r * 1.1 && l > 30 { blueCyanDom += 1 }
+                if r > b * 1.22 && l > 28 { warmDom += 1 }
+                if j < gy / 3 { topSum += l; topCount += 1 }
+                if j >= (gy * 2) / 3 { botSum += l; botCount += 1 }
+                if i > 0 { edgeSum += abs(l - grid[j * gx + (i - 1)]) }
             }
         }
 
@@ -625,6 +706,12 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
             "p98": Double(p98) / 15.0,
             "clipHigh": finite(Double(Float(clipHigh) / count)),
             "clipLow": finite(Double(Float(clipLow) / count)),
+            "greenRatio": finite(Double(Float(greenDom) / count)),
+            "blueCyanRatio": finite(Double(Float(blueCyanDom) / count)),
+            "warmRatio": finite(Double(Float(warmDom) / count)),
+            "topSkyLuma": finite(Double((topSum / max(1, topCount)) / 255.0)),
+            "bottomLuma": finite(Double((botSum / max(1, botCount)) / 255.0)),
+            "edgeEnergy": finite(Double((edgeSum / count) / 255.0)),
             "hist": hist.map { Double($0) / Double(count) },
             "motion": finite(Double(motion)),
             "width": width,
@@ -654,11 +741,16 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
             data["aperture"] = finite(aperture)
             data["targetOffset"] = finite(offset)
             data["lensPosition"] = finite(Double(d.lensPosition))
-            let zoom = Double(d.videoZoomFactor)
-            data["zoom"] = finite(zoom)
+            let hwZoom = Double(d.videoZoomFactor)
+            let logicalZoom = hwZoom / max(Double(wideZoomBase), 1.0)
+            data["zoom"] = finite(logicalZoom)
             let baseFov = Double(d.activeFormat.videoFieldOfView) * Double.pi / 180.0
-            let effective = 2.0 * atan(tan(baseFov / 2.0) / max(1.0, zoom))
-            data["fovDeg"] = finite(effective * 180.0 / Double.pi)
+            let effective = 2.0 * atan(tan(baseFov / 2.0) / max(0.5, hwZoom))
+            let fovDeg = effective * 180.0 / Double.pi
+            data["fovDeg"] = finite(fovDeg)
+            // Compute exact 35mm equivalent focal length from real camera optical FOV
+            let eqFocal = 36.0 / max(0.1, 2.0 * tan(effective / 2.0))
+            data["eqFocalMm"] = finite(eqFocal)
 
             var gains = d.deviceWhiteBalanceGains
             let maxGain = d.maxWhiteBalanceGain
@@ -670,14 +762,12 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
             data["tint"] = finite(Double(tt.tint))
         }
 
-        notifyListeners("frame", data: data)
+        return data
     }
 
     // MARK: - Vision (visionQueue)
 
-    private func runVision(_ pixelBuffer: CVPixelBuffer, classify: Bool) {
-        defer { dataQueue.async { self.visionBusy = false } }
-
+    private func performVisionSync(_ pixelBuffer: CVPixelBuffer, classify: Bool) -> [String: Any] {
         let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: .up, options: [:])
         let faces = VNDetectFaceRectanglesRequest()
         let humans = VNDetectHumanRectanglesRequest()
@@ -692,7 +782,7 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
         do {
             try handler.perform(requests)
         } catch {
-            return
+            return ["faces": [], "humans": [], "animals": [], "labels": lastLabels]
         }
 
         func box(_ r: CGRect) -> [String: Any] {
@@ -721,12 +811,18 @@ public class LiveShootPlugin: CAPPlugin, CAPBridgedPlugin,
             lastLabels = top.map { ["id": $0.identifier, "confidence": finite(Double($0.confidence))] }
         }
 
-        notifyListeners("vision", data: [
+        return [
             "faces": faceBoxes,
             "humans": humanBoxes,
             "animals": animalBoxes,
             "labels": lastLabels,
-        ])
+        ]
+    }
+
+    private func runVision(_ pixelBuffer: CVPixelBuffer, classify: Bool) {
+        defer { dataQueue.async { self.visionBusy = false } }
+        let out = performVisionSync(pixelBuffer, classify: classify)
+        notifyListeners("vision", data: out)
     }
 
     // MARK: - Photo capture delegate
