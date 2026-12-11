@@ -6,15 +6,10 @@ interface LiquidGlassSliderProps {
   label: string;
   icon?: React.ReactNode;
   ariaLabel: string;
-  /** Normalized 0..1 position of current value along the continuous track */
   normalizedValue: number;
-  /** Called continuously as the user glides (0..1) */
   onChangeNormalized: (norm: number) => void;
-  /** Formatted display value shown in the editable glass chip (e.g. "f/2.8", "1/320", "ISO 640") */
   displayValue: string;
-  /** Raw text placed inside the input when user taps to edit directly (e.g. "2.8", "1/320", "640") */
   editInitialValue: string;
-  /** Parses & commits direct user input; returns true if accepted */
   onCommitDirectInput: (raw: string) => void;
   inputPlaceholder?: string;
   helperTag?: string;
@@ -70,37 +65,31 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
 
   const trackFillGradient =
     accent === 'sage'
-      ? 'linear-gradient(90deg, #5AA07A 0%, #3D7A5A 100%)'
+      ? 'linear-gradient(90deg, #4E916D 0%, #387354 100%)'
       : accent === 'spectrum'
-      ? 'linear-gradient(90deg, #6D93B8 0%, #EFEAE0 48%, #D97757 100%)'
-      : 'linear-gradient(90deg, #E79B7E 0%, #D97757 100%)';
+      ? 'linear-gradient(90deg, #6A8FB5 0%, #EFEBE1 48%, #D97757 100%)'
+      : 'linear-gradient(90deg, #E39173 0%, #D97757 100%)';
 
   const valueTextColor =
-    accent === 'sage' ? 'text-[#2D6146]' : accent === 'spectrum' ? 'text-[#141413]' : 'text-[#A84B2C]';
+    accent === 'sage' ? 'text-[#27583E]' : accent === 'spectrum' ? 'text-[#1A1917]' : 'text-[#A34424]';
 
   return (
     <div
-      className={`rounded-[20px] border transition-all duration-250 ${
-        compact ? 'p-2.5' : 'p-3'
-      } ${
-        highlighted
-          ? 'liquid-glass-subcard ring-2 ring-[#D97757]/32 border-[#EABEA9]'
-          : 'liquid-glass-subcard border-white/80'
+      className={`${compact ? 'py-2.5' : 'py-3'} ${
+        highlighted ? 'px-3 -mx-3 rounded-2xl bg-[#FCF1EB]/65' : ''
       }`}
     >
-      {/* Top Row: Label + Direct Editable Value Pill */}
+      {/* Top Row: Label + Direct Tap-to-Type Value Pill */}
       <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-1.5 min-w-0">
-          {icon}
-          <span className={`${compact ? 'text-[11.5px]' : 'text-xs'} font-bold text-[#141413] truncate`}>
-            {label}
-          </span>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-[#57554F] shrink-0">{icon}</span>
+          <span className="text-[13px] font-semibold text-[#1A1917] truncate">{label}</span>
           {badge}
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {helperTag && (
-            <span className="hidden sm:inline text-[10px] font-sans text-[#6F6D66]">{helperTag}</span>
+            <span className="hidden sm:inline text-xs text-[#57554F]">{helperTag}</span>
           )}
 
           {editing ? (
@@ -121,7 +110,7 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
                   setEditing(false);
                 }
               }}
-              className="w-20 px-2 py-0.5 rounded-full liquid-glass-input font-mono-tech text-xs font-bold text-[#141413] text-right focus:outline-none"
+              className="w-22 px-2.5 py-0.5 rounded-full liquid-glass-input tabular-nums text-[13px] font-semibold text-[#1A1917] text-right focus:outline-none"
             />
           ) : (
             <button
@@ -132,12 +121,15 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
                 setEditing(true);
               }}
               title={`Tap to type an exact ${label} value`}
-              className="group inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full liquid-glass-pill hover:border-[#D97757]/60 transition cursor-text ios-press"
+              className="group inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F3F0E7] hover:bg-[#EAE5D9] border border-[#E5E1D6] cursor-text ios-press"
             >
-              <span className={`font-mono-tech ${compact ? 'text-xs' : 'text-[13px]'} font-bold ${valueTextColor}`}>
+              <span className={`tabular-nums text-[13px] font-semibold ${valueTextColor}`}>
                 {displayValue}
               </span>
-              <Pencil className="w-2.5 h-2.5 text-[#8E8A80] group-hover:text-[#D97757] transition-colors" />
+              <Pencil
+                strokeWidth={1.75}
+                className="w-3 h-3 text-[#57554F] opacity-60 group-hover:opacity-100 group-hover:text-[#A34424] transition-opacity duration-150"
+              />
             </button>
           )}
         </div>
@@ -145,17 +137,15 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
 
       {/* Continuous iOS 26/27 Liquid Glass Glide Track & Stretchy Droplet Thumb */}
       <div className="relative h-7 flex items-center select-none touch-none">
-        {/* Glass Track Well */}
         <div
-          className={`relative w-full rounded-full overflow-hidden transition-all duration-200 ${
-            dragging ? 'h-2.5' : 'h-2'
+          className={`relative w-full rounded-full overflow-hidden transition-[height] duration-150 ${
+            dragging ? 'h-2.5' : 'h-1.5'
           }`}
           style={{
             background:
               accent === 'spectrum'
-                ? 'linear-gradient(90deg, rgba(109,147,184,0.68) 0%, rgba(242,238,229,0.92) 48%, rgba(217,119,87,0.78) 100%)'
-                : 'rgba(214, 209, 198, 0.56)',
-            boxShadow: 'inset 0 1px 2px rgba(20, 20, 19, 0.12), 0 1px 0 rgba(255, 255, 255, 0.85)',
+                ? 'linear-gradient(90deg, rgba(106,143,181,0.72) 0%, rgba(240,236,227,0.95) 48%, rgba(217,119,87,0.82) 100%)'
+                : '#E4DFD3',
           }}
         >
           {accent !== 'spectrum' && (
@@ -174,30 +164,25 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
           aria-hidden="true"
           className="absolute top-1/2 pointer-events-none"
           style={{
-            left: `calc(${fillPct}% - 16px)`,
-            transform: `translateY(-50%) ${dragging ? 'scaleX(1.22) scaleY(1.14)' : 'scale(1)'}`,
-            transition: dragging
-              ? 'transform 220ms cubic-bezier(0.32, 1.24, 0.42, 1)'
-              : 'transform 320ms cubic-bezier(0.32, 1.24, 0.42, 1)',
+            left: `calc(${fillPct}% - 15px)`,
+            transform: `translateY(-50%) ${dragging ? 'scaleX(1.22) scaleY(1.12)' : 'scale(1)'}`,
+            transition: 'transform 180ms cubic-bezier(0.32, 1.18, 0.42, 1)',
           }}
         >
           <div
-            className={`w-8 h-5 rounded-full flex items-center justify-center relative overflow-hidden ${
+            className={`w-[30px] h-[20px] rounded-full flex items-center justify-center relative overflow-hidden ${
               dragging ? 'liquid-slider-thumb-dragging' : 'liquid-slider-thumb'
             }`}
           >
-            {/* Top specular glass glint inside thumb */}
             <span className="absolute top-0.5 inset-x-1.5 h-1.5 rounded-full bg-gradient-to-b from-white/90 to-transparent" />
-            {/* Tiny optical center indicator line */}
             <span
-              className={`w-1 h-2.5 rounded-full transition-opacity ${
-                dragging ? 'opacity-90' : 'opacity-55'
-              } ${accent === 'sage' ? 'bg-[#3D7A5A]' : 'bg-[#D97757]'}`}
+              className={`w-0.5 h-2.5 rounded-full transition-opacity duration-150 ${
+                dragging ? 'opacity-90' : 'opacity-50'
+              } ${accent === 'sage' ? 'bg-[#387354]' : 'bg-[#D97757]'}`}
             />
           </div>
         </div>
 
-        {/* Invisible Native Range Input for 60fps Continuous Touch, Mouse & Keyboard Control */}
         <input
           type="range"
           aria-label={ariaLabel}
@@ -217,10 +202,10 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
         />
       </div>
 
-      {/* Bottom Scale Reference Labels */}
-      <div className="flex justify-between text-[9.5px] font-mono-tech text-[#6F6D66] mt-0.5">
+      {/* Bottom Scale Reference Labels (WCAG AA+ contrast, sentence case) */}
+      <div className="flex justify-between text-[11.5px] tabular-nums text-[#57554F] mt-0.5">
         <span>{leftLabel}</span>
-        {centerLabel && <span className="truncate px-1">{centerLabel}</span>}
+        {centerLabel && <span className="truncate px-1.5">{centerLabel}</span>}
         <span>{rightLabel}</span>
       </div>
     </div>

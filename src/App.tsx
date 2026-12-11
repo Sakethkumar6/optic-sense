@@ -300,7 +300,7 @@ export function App() {
   const capsuleTabs: {
     id: Exclude<ActiveTab, 'live'>;
     label: string;
-    icon: React.ComponentType<{ className?: string }>;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
     badge?: string;
   }[] = [
     {
@@ -326,7 +326,7 @@ export function App() {
     <div className="min-h-screen flex flex-col claude-ambient-canvas text-[#141413]">
       {/* Compact iOS 26/27 Liquid Glass Top Header */}
       <header
-        className="sticky top-0 z-40 liquid-glass-header transition-all duration-300"
+        className="sticky top-0 z-40 liquid-glass-header"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="max-w-[1360px] mx-auto px-3.5 sm:px-5 py-2.5 flex items-center justify-between gap-2.5">
@@ -396,9 +396,9 @@ export function App() {
         {(activeTab === 'guided' || activeTab === 'lab') && (
           <>
             {activeTab === 'guided' && (
-              <section className="liquid-glass-card rounded-[26px] overflow-hidden">
-                {/* Horizontal iOS 9-Step Pill Stepper */}
-                <div className="px-3.5 py-2.5 bg-white/45 border-b border-white/75 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <section className="surface-panel rounded-[24px] overflow-hidden">
+                {/* Horizontal 9-Step Pill Stepper */}
+                <div className="px-4 py-2.5 bg-[#FAF9F5] border-b border-[#E5E1D6] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                   {GUIDED_LESSONS.map((lesson, idx) => {
                     const isCurrent = idx === lessonIndex;
                     const isDone = completedLessons.includes(lesson.id);
@@ -407,20 +407,20 @@ export function App() {
                         key={lesson.id}
                         type="button"
                         onClick={() => loadLesson(idx)}
-                        className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer active:scale-96 ${
+                        className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer ios-press ${
                           isCurrent
-                            ? 'bg-[#141413] text-[#FAF9F5] shadow-xs'
+                            ? 'bg-[#1A1917] text-[#F7F5EE]'
                             : isDone
-                            ? 'bg-[#EEF6F1] text-[#2D6146] border border-[#CCE2D5]'
-                            : 'bg-white text-[#5E5D59] border border-[#E6E3DA] hover:border-[#D97757]'
+                            ? 'bg-[#ECF5F0] text-[#27583E]'
+                            : 'bg-white text-[#57554F] border border-[#E5E1D6] hover:border-[#D97757]'
                         }`}
                       >
                         {isDone && !isCurrent ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#3D7A5A]" />
+                          <CheckCircle2 strokeWidth={1.75} className="w-3.5 h-3.5 text-[#27583E]" />
                         ) : (
                           <span
-                            className={`w-4 h-4 rounded-full text-[10px] font-mono-tech flex items-center justify-center font-bold ${
-                              isCurrent ? 'bg-[#D97757] text-white' : 'bg-[#F3F1EA] text-[#6F6D66]'
+                            className={`w-4 h-4 rounded-full text-[11px] tabular-nums flex items-center justify-center font-semibold ${
+                              isCurrent ? 'bg-[#D97757] text-white' : 'bg-[#F3F0E7] text-[#57554F]'
                             }`}
                           >
                             {lesson.stepNumber}
@@ -432,124 +432,112 @@ export function App() {
                   })}
                 </div>
 
-                {/* Lesson Content & Live Mission */}
-                <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                  <div className="lg:col-span-7 space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#FDF3EE] text-[#9E482B] text-[11px] font-bold">
-                        Step {currentLesson.stepNumber} of {GUIDED_LESSONS.length}
-                      </span>
-                      <h1 className="font-serif-display text-lg sm:text-xl font-semibold text-[#141413] tracking-tight">
+                {/* Clean 2-Column Lesson & Mission (Separated by Hairline Divider, Zero Nested Boxes!) */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#EAE6DC]">
+                  <div className="lg:col-span-7 p-5 space-y-3">
+                    <div>
+                      <h1 className="font-serif-display text-xl sm:text-2xl font-semibold text-[#1A1917]">
                         {currentLesson.title}
                       </h1>
+                      <p className="text-[13.5px] text-[#57554F] mt-1 leading-relaxed max-w-[62ch]">
+                        {currentLesson.subtitle}
+                      </p>
                     </div>
-                    <p className="text-xs sm:text-sm text-[#5E5D59] leading-snug">
-                      {currentLesson.subtitle}
-                    </p>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#F0ECE2]">
                       {currentLesson.visualEquations.map((eq, idx) => (
-                        <div
-                          key={idx}
-                          className={`px-3 py-2 rounded-2xl border text-xs flex flex-col gap-0.5 ${
-                            eq.accent === 'green'
-                              ? 'bg-[#EEF6F1]/80 border-[#CCE2D5]'
-                              : 'bg-[#FDF3EE]/85 border-[#F1D4C6]'
-                          }`}
-                        >
-                          <span
-                            className={`font-bold ${
-                              eq.accent === 'green' ? 'text-[#2D6146]' : 'text-[#9E482B]'
+                        <div key={idx} className="space-y-0.5 text-[13px]">
+                          <div
+                            className={`font-semibold ${
+                              eq.accent === 'green' ? 'text-[#27583E]' : 'text-[#A34424]'
                             }`}
                           >
                             {eq.cause} {eq.arrow}
-                          </span>
-                          <span className="text-[#141413] font-medium text-[11.5px]">
-                            {eq.effect}
-                          </span>
+                          </div>
+                          <div className="text-[#1A1917] leading-snug">{eq.effect}</div>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  {/* Hands-on Mission Card */}
+                  {/* Mission Column */}
                   <div
-                    className={`lg:col-span-5 rounded-[20px] p-3.5 border transition-all ${
-                      lessonMission.passed
-                        ? 'bg-[#EEF6F1] border-[#6BC094]'
-                        : 'bg-[#FAF9F5] border-[#E6E3DA]'
+                    className={`lg:col-span-5 p-5 flex flex-col justify-between gap-3 ${
+                      lessonMission.passed ? 'bg-[#ECF5F0]/65' : 'bg-[#FAF9F5]/80'
                     }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        {lessonMission.passed ? (
-                          <CheckCircle2 className="w-4.5 h-4.5 text-[#3D7A5A] shrink-0" />
-                        ) : (
-                          <Sparkles className="w-4 h-4 text-[#D97757] shrink-0" />
-                        )}
-                        <span
-                          className={`text-xs font-bold ${
-                            lessonMission.passed ? 'text-[#2D6146]' : 'text-[#9E482B]'
-                          }`}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          {lessonMission.passed ? (
+                            <CheckCircle2 strokeWidth={1.75} className="w-4 h-4 text-[#27583E] shrink-0" />
+                          ) : (
+                            <Sparkles strokeWidth={1.75} className="w-4 h-4 text-[#A34424] shrink-0" />
+                          )}
+                          <span
+                            className={`text-[13px] font-semibold ${
+                              lessonMission.passed ? 'text-[#27583E]' : 'text-[#A34424]'
+                            }`}
+                          >
+                            {lessonMission.passed
+                              ? 'Step complete'
+                              : currentLesson.missionTitle}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleApplyOptimal}
+                          className="text-xs font-semibold text-[#27583E] hover:underline inline-flex items-center gap-1 cursor-pointer ios-press shrink-0"
                         >
-                          {lessonMission.passed
-                            ? 'Mission Complete!'
-                            : `Try It: ${currentLesson.missionTitle}`}
-                        </span>
+                          <Wand2 strokeWidth={1.75} className="w-3.5 h-3.5" />
+                          Show me
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleApplyOptimal}
-                        className="text-[10.5px] font-semibold px-2.5 py-1 rounded-full bg-white border border-[#E6E3DA] hover:border-[#3D7A5A] text-[#2D6146] flex items-center gap-1 cursor-pointer shrink-0 active:scale-96"
-                      >
-                        <Wand2 className="w-3 h-3" />
-                        Show Me
-                      </button>
+
+                      <p className="text-[13px] text-[#1A1917] leading-relaxed">
+                        {lessonMission.passed
+                          ? lessonMission.feedback
+                          : currentLesson.missionInstruction}
+                      </p>
+
+                      {!lessonMission.passed && (
+                        <p className="text-xs text-[#57554F] pt-1">
+                          Live check: <span className="text-[#1A1917] font-medium">{lessonMission.feedback}</span>
+                        </p>
+                      )}
                     </div>
 
-                    <p className="text-xs text-[#141413] mt-1.5 leading-snug">
-                      {lessonMission.passed
-                        ? lessonMission.feedback
-                        : currentLesson.missionInstruction}
-                    </p>
-
-                    {!lessonMission.passed && (
-                      <div className="mt-2 px-2.5 py-1.5 rounded-xl bg-white border border-[#EAE7DF] text-[11px] text-[#6F6D66] font-medium">
-                        Live hint: <span className="text-[#141413]">{lessonMission.feedback}</span>
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-black/5">
+                    <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#E5E1D6]">
                       <button
                         type="button"
                         disabled={lessonIndex === 0}
                         onClick={() => loadLesson(lessonIndex - 1)}
-                        className="px-2.5 py-1 rounded-full text-xs font-semibold text-[#5E5D59] hover:bg-white disabled:opacity-35 flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed"
+                        className="text-[13px] font-semibold text-[#57554F] hover:text-[#1A1917] disabled:opacity-35 inline-flex items-center gap-1 cursor-pointer disabled:cursor-not-allowed ios-press"
                       >
-                        <ArrowLeft className="w-3.5 h-3.5" /> Prev
+                        <ArrowLeft strokeWidth={1.75} className="w-3.5 h-3.5" /> Back
                       </button>
 
                       {lessonIndex < GUIDED_LESSONS.length - 1 ? (
                         <button
                           type="button"
                           onClick={() => loadLesson(lessonIndex + 1)}
-                          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer active:scale-96 shadow-xs ${
+                          className={`px-4 py-1.5 rounded-full text-[13px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ios-press ${
                             lessonMission.passed
-                              ? 'bg-[#3D7A5A] hover:bg-[#2D6146] text-white'
-                              : 'bg-[#D97757] hover:bg-[#C46141] text-white'
+                              ? 'bg-[#387354] hover:bg-[#27583E] text-white'
+                              : 'bg-[#D97757] hover:bg-[#C36040] text-white'
                           }`}
                         >
                           Next: {GUIDED_LESSONS[lessonIndex + 1].shortTitle}
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          <ArrowRight strokeWidth={1.75} className="w-3.5 h-3.5" />
                         </button>
                       ) : (
                         <button
                           type="button"
                           onClick={() => switchTab('live')}
-                          className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#D97757] hover:bg-[#C46141] text-white flex items-center gap-1.5 cursor-pointer shadow-xs"
+                          className="px-4 py-1.5 rounded-full text-[13px] font-semibold bg-[#D97757] hover:bg-[#C36040] text-white inline-flex items-center gap-1.5 cursor-pointer ios-press"
                         >
                           Open Live Shoot
-                          <ArrowRight className="w-3.5 h-3.5" />
+                          <ArrowRight strokeWidth={1.75} className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>
@@ -560,8 +548,8 @@ export function App() {
 
             {/* CAMERA LAB HEADER */}
             {activeTab === 'lab' && (
-              <section className="liquid-glass-card rounded-[26px] overflow-hidden">
-                <div className="px-3.5 py-2.5 bg-white/45 border-b border-white/75 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <section className="surface-panel rounded-[24px] overflow-hidden">
+                <div className="px-4 py-2.5 bg-[#FAF9F5] border-b border-[#E5E1D6] flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                   {SCENARIOS.map((sc) => {
                     const active = sc.id === scenario.id;
                     const done = completedScenarios.includes(sc.id);
@@ -579,58 +567,36 @@ export function App() {
                             )
                           );
                         }}
-                        className={`shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer active:scale-96 ${
+                        className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer ios-press ${
                           active
-                            ? 'bg-[#141413] text-[#FAF9F5] shadow-xs'
+                            ? 'bg-[#1A1917] text-[#F7F5EE]'
                             : done
-                            ? 'bg-[#EEF6F1] text-[#2D6146] border border-[#CCE2D5]'
-                            : 'bg-white text-[#5E5D59] border border-[#E6E3DA] hover:border-[#D97757]'
+                            ? 'bg-[#ECF5F0] text-[#27583E]'
+                            : 'bg-white text-[#57554F] border border-[#E5E1D6] hover:border-[#D97757]'
                         }`}
                       >
-                        {done && !active && <CheckCircle2 className="w-3 h-3 text-[#3D7A5A]" />}
+                        {done && !active && <CheckCircle2 strokeWidth={1.75} className="w-3.5 h-3.5 text-[#27583E]" />}
                         <span>{sc.shortTitle}</span>
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div className="space-y-1.5 max-w-3xl">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#FDF3EE] text-[#9E482B] text-[10.5px] font-bold">
-                        {scenario.category} · EV {scenario.ambientEV}
-                      </span>
-                      <h1 className="font-serif-display text-lg font-semibold text-[#141413]">
+                    <div className="flex flex-wrap items-baseline gap-2.5">
+                      <h1 className="font-serif-display text-xl font-semibold text-[#1A1917]">
                         {scenario.title}
                       </h1>
-                      {scenarioMission.passed && (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#EEF6F1] text-[#2D6146] text-[10.5px] font-bold">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Mission Passed
-                        </span>
-                      )}
+                      <span className="text-xs tabular-nums text-[#57554F]">
+                        {scenario.category} · EV {scenario.ambientEV}
+                        {scenarioMission.passed ? ' · Mastered' : ''}
+                      </span>
                     </div>
-                    <p className="text-xs text-[#5E5D59] leading-snug">
-                      <strong className="text-[#141413]">Camera’s eye: </strong>
+                    <p className="text-[13.5px] text-[#57554F] leading-relaxed">
+                      <strong className="text-[#1A1917] font-semibold">Camera’s eye: </strong>
                       {scenario.cameraPerspectiveHook}
                     </p>
-                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                      {scenario.keyTakeaways.map((tk, i) => (
-                        <span
-                          key={i}
-                          className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold ${
-                            tk.tone === 'green'
-                              ? 'bg-[#EEF6F1] text-[#2D6146]'
-                              : tk.tone === 'yellow'
-                              ? 'bg-[#FDF6EC] text-[#9A641A]'
-                              : tk.tone === 'red'
-                              ? 'bg-[#FBF0EE] text-[#B94A3E]'
-                              : 'bg-[#FDF3EE] text-[#9E482B]'
-                          }`}
-                        >
-                          {tk.label}: <span className="font-normal">{tk.effect}</span>
-                        </span>
-                      ))}
-                    </div>
                   </div>
 
                   <div className="shrink-0 flex flex-col gap-2 min-w-[260px]">
@@ -638,30 +604,26 @@ export function App() {
                       <button
                         type="button"
                         onClick={handleApplyMistake}
-                        className="flex-1 px-3 py-2 rounded-full bg-white hover:bg-[#FBF0EE] text-[#141413] border border-[#E6E3DA] hover:border-[#B94A3E]/50 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer active:scale-96"
+                        className="flex-1 px-3.5 py-2 rounded-full bg-[#F3F0E7] hover:bg-[#EAE5D9] text-[#1A1917] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ios-press"
                       >
-                        <AlertCircle className="w-3.5 h-3.5 text-[#B94A3E]" />
+                        <AlertCircle strokeWidth={1.75} className="w-4 h-4 text-[#B5453A]" />
                         Mistake
                       </button>
                       <button
                         type="button"
                         onClick={handleApplyOptimal}
-                        className="flex-1 px-3 py-2 rounded-full bg-[#3D7A5A] hover:bg-[#2D6146] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-xs active:scale-96"
+                        className="flex-1 px-3.5 py-2 rounded-full bg-[#387354] hover:bg-[#27583E] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ios-press"
                       >
-                        <Wand2 className="w-3.5 h-3.5" />
+                        <Wand2 strokeWidth={1.75} className="w-4 h-4" />
                         Smart {camera.shortName}
                       </button>
                     </div>
 
-                    <div
-                      className={`px-3 py-1.5 rounded-full border text-[11px] font-semibold flex items-center justify-between gap-2 ${
-                        scenarioMission.passed
-                          ? 'bg-[#EEF6F1] border-[#9CD0B2] text-[#2D6146]'
-                          : 'bg-[#FAF9F5] border-[#E6E3DA] text-[#5E5D59]'
-                      }`}
-                    >
-                      <span className="truncate">{scenarioMission.statusLine}</span>
-                      <span className="font-mono-tech shrink-0 text-[#B85636]">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className={scenarioMission.passed ? 'text-[#27583E] font-semibold' : 'text-[#57554F]'}>
+                        {scenarioMission.statusLine}
+                      </span>
+                      <span className="tabular-nums font-semibold text-[#A34424] shrink-0">
                         {scenarioMission.progress}%
                       </span>
                     </div>
@@ -770,8 +732,7 @@ export function App() {
         )}
       </main>
 
-      {/* iOS 26 LIQUID GLASS FLOATING BOTTOM NAVIGATION DOCK */}
-      {/* Main refractive Liquid Glass capsule (4 tabs + gliding spring glass droplet) + detached floating Live Shoot Liquid Glass Orb */}
+      {/* iOS 26/27 LIQUID GLASS FLOATING BOTTOM NAVIGATION DOCK */}
       <nav
         aria-label="Primary Navigation"
         className="fixed bottom-0 left-0 right-0 z-40 px-3.5 sm:px-6 pointer-events-none"
@@ -780,7 +741,7 @@ export function App() {
         <div className="max-w-[520px] mx-auto flex items-center justify-center gap-2.5">
           {/* Primary Liquid Glass Floating Capsule */}
           <div
-            className={`pointer-events-auto relative flex-1 rounded-full p-1.5 transition-all duration-300 ${
+            className={`pointer-events-auto relative flex-1 rounded-full p-1.5 transition-colors duration-250 ${
               isLiveDarkGlass ? 'liquid-glass-dock-dark' : 'liquid-glass-dock'
             }`}
           >
@@ -809,32 +770,31 @@ export function App() {
                     key={item.id}
                     type="button"
                     onClick={() => switchTab(item.id)}
-                    className={`relative py-2 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 transition-all duration-200 cursor-pointer active:scale-92 focus:outline-none ${
+                    className={`relative py-2 px-1 rounded-full flex flex-col items-center justify-center gap-0.5 cursor-pointer ios-press focus:outline-none ${
                       active
                         ? isLiveDarkGlass
                           ? 'text-[#FAF9F5]'
-                          : 'text-[#B85636]'
+                          : 'text-[#A34424]'
                         : isLiveDarkGlass
-                        ? 'text-[#E6E3DA]/78 hover:text-[#FAF9F5]'
-                        : 'text-[#5E5D59] hover:text-[#141413]'
+                        ? 'text-[#E6E3DA]/80 hover:text-[#FAF9F5]'
+                        : 'text-[#57554F] hover:text-[#1A1917]'
                     }`}
                   >
                     <Icon
-                      className={`w-[19px] h-[19px] transition-transform duration-200 ${
-                        active ? 'scale-108' : ''
-                      }`}
+                      strokeWidth={active ? 2 : 1.75}
+                      className="w-[19px] h-[19px]"
                     />
-                    <span className="text-[10px] font-semibold tracking-tight leading-none">
+                    <span className="text-[11px] font-semibold tracking-tight leading-none">
                       {item.label}
                     </span>
                     {item.badge && (
                       <span
-                        className={`absolute top-1 right-2 px-1 rounded-full text-[8.5px] font-mono-tech font-bold leading-tight transition-colors ${
+                        className={`absolute top-1 right-2 px-1 rounded-full text-[9px] tabular-nums font-semibold leading-tight ${
                           active
                             ? 'bg-[#D97757] text-white'
                             : isLiveDarkGlass
                             ? 'bg-white/15 text-[#FAF9F5]/85'
-                            : 'bg-[#141413]/8 text-[#5E5D59]'
+                            : 'bg-[#1A1917]/8 text-[#57554F]'
                         }`}
                       >
                         {item.badge}
@@ -846,28 +806,28 @@ export function App() {
             </div>
           </div>
 
-          {/* Detached iOS 26 Circular Liquid Glass Live Shoot Action Orb */}
+          {/* Detached iOS 26/27 Circular Liquid Glass Live Shoot Action Orb */}
           <button
             type="button"
             onClick={() => switchTab('live')}
             aria-label="Live Shoot Photo & Video Camera Advisor"
-            className={`pointer-events-auto relative w-[60px] h-[60px] shrink-0 rounded-full flex flex-col items-center justify-center transition-all duration-300 cursor-pointer active:scale-90 focus:outline-none overflow-hidden ${
+            className={`pointer-events-auto relative w-[60px] h-[60px] shrink-0 rounded-full flex flex-col items-center justify-center cursor-pointer ios-press focus:outline-none overflow-hidden ${
               activeTab === 'live'
-                ? 'liquid-glass-orb-active text-[#F2A388] scale-105'
-                : 'liquid-glass-orb text-[#FAF9F5] hover:scale-104'
+                ? 'liquid-glass-orb-active text-[#F2A388] scale-104'
+                : 'liquid-glass-orb text-[#FAF9F5]'
             }`}
           >
-            {/* Subtle Liquid Glass Top Specular Crescent */}
             <span
               aria-hidden="true"
               className="absolute top-0.5 inset-x-2.5 h-3.5 rounded-full bg-gradient-to-b from-white/45 to-transparent pointer-events-none"
             />
             <Aperture
-              className={`w-5 h-5 relative z-10 transition-transform duration-300 ${
+              strokeWidth={1.75}
+              className={`w-5 h-5 relative z-10 transition-transform duration-250 ${
                 activeTab === 'live' ? 'rotate-45 text-[#D97757]' : ''
               }`}
             />
-            <span className="text-[8.5px] font-bold tracking-tight leading-none mt-0.5 relative z-10">
+            <span className="text-[9.5px] font-semibold tracking-tight leading-none mt-0.5 relative z-10">
               Live
             </span>
           </button>

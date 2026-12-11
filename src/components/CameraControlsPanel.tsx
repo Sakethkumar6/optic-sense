@@ -22,11 +22,10 @@ import { LiquidGlassSlider } from './LiquidGlassSlider';
 import { LiquidGlassSegmented } from './LiquidGlassSegmented';
 import {
   Aperture,
-  Cpu,
   Focus,
   Gauge,
   ScanEye,
-  Sliders,
+  SlidersHorizontal,
   Sun,
   Timer,
   Video,
@@ -65,9 +64,7 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
   const minIso = Math.min(50, camera.nativeIsoMin);
   const maxIso = camera.nativeIsoMax;
 
-  // Continuous normalized positions (0..1)
   const apertureNorm = toLogNorm(settings.aperture, 0.5, 32);
-  // Shutter: left = slow 30s (norm 0), right = fastest 1/4000..1/80000 (norm 1)
   const shutterNorm = 1 - toLogNorm(settings.shutterSeconds, fastestShutter, 30);
   const isoNorm = toLogNorm(settings.iso, minIso, maxIso);
   const focalNorm = toLogNorm(settings.focalLengthMm, 10, 600);
@@ -78,7 +75,6 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
 
   const afAreas: AFArea[] = ['Wide', 'Zone', 'Center', 'Spot', 'Tracking'];
   const subjectTypes: SubjectDetect[] = ['Off', 'Human', 'Animal/Bird', 'Vehicle'];
-  const meteringModes: MeteringMode[] = ['Multi', 'Center', 'Spot', 'Highlight'];
 
   const handleShutterTypeChange = (type: ShutterType) => {
     const nextFastest = getFastestShutterSeconds(camera, type);
@@ -89,27 +85,24 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
   };
 
   return (
-    <div className="liquid-glass-card rounded-[24px] overflow-hidden">
-      <div className="px-4 py-2.5 bg-white/45 border-b border-white/75 flex items-center justify-between gap-2">
+    <div className="surface-panel rounded-[24px] overflow-hidden">
+      {/* Clean Header Bar — Sentence Case, Consistent Icon Weight */}
+      <div className="px-5 py-3.5 border-b border-[#E5E1D6] flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-[#D97757]" />
-          <span className="text-xs font-bold uppercase tracking-wide text-[#141413]">
-            Liquid Optical Dials
-          </span>
+          <SlidersHorizontal strokeWidth={1.75} className="w-4 h-4 text-[#A34424]" />
+          <h2 className="text-[14px] font-semibold text-[#1A1917]">Camera dials</h2>
         </div>
-        <span className="text-[10.5px] text-[#6F6D66] font-medium">
-          Glide smoothly or tap any value to type
-        </span>
+        <span className="text-xs text-[#57554F]">Glide or tap any value to type</span>
       </div>
 
-      <div className="p-3.5 space-y-3">
-        {/* Continuous Exposure Triangle Sliders */}
-        <div className="grid grid-cols-1 gap-2.5">
-          {/* APERTURE: Continuous 0.5 -> 32.0 + Direct Input */}
+      {/* Single Flat Unified Body with Crisp 1px Hairlines (Zero Nested Card Cages!) */}
+      <div className="px-5 divide-y divide-[#EAE6DC]">
+        {/* Section 1: Exposure Triangle */}
+        <div className="py-1 divide-y divide-[#F0ECE2]">
           <LiquidGlassSlider
-            label="Aperture (Iris)"
+            label="Aperture"
             ariaLabel="Aperture f-stop continuous slider"
-            icon={<Aperture className="w-4 h-4 text-[#D97757] shrink-0" />}
+            icon={<Aperture strokeWidth={1.75} className="w-4 h-4 text-[#A34424]" />}
             normalizedValue={apertureNorm}
             onChangeNormalized={(n) => {
               const raw = fromLogNorm(n, 0.5, 32);
@@ -118,9 +111,7 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
             }}
             displayValue={formatAperture(settings.aperture)}
             editInitialValue={
-              settings.aperture < 1
-                ? settings.aperture.toFixed(2)
-                : settings.aperture.toFixed(1)
+              settings.aperture < 1 ? settings.aperture.toFixed(2) : settings.aperture.toFixed(1)
             }
             inputPlaceholder="e.g. 2.8"
             onCommitDirectInput={(raw) => {
@@ -131,30 +122,22 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
             }}
             helperTag={
               settings.aperture <= 2.2
-                ? 'Creamy Bokeh'
+                ? 'Shallow bokeh'
                 : settings.aperture <= 5.6
                 ? 'Balanced'
-                : 'Deep Sharp'
-            }
-            badge={
-              isHighlighted('aperture') ? (
-                <span className="px-1.5 py-0.2 rounded-full bg-[#D97757] text-white text-[9.5px] font-semibold">
-                  Try
-                </span>
-              ) : undefined
+                : 'Deep focus'
             }
             accent="terracotta"
-            leftLabel="f/0.5 (Ultra Wide)"
+            leftLabel="f/0.5"
             centerLabel="f/4.0"
-            rightLabel="f/32 (Pinpoint)"
+            rightLabel="f/32"
             highlighted={isHighlighted('aperture')}
           />
 
-          {/* SHUTTER SPEED: Continuous 30s -> Camera Max + Direct Fraction/Decimal Input */}
           <LiquidGlassSlider
-            label="Shutter Speed"
+            label="Shutter speed"
             ariaLabel="Shutter speed continuous slider"
-            icon={<Timer className="w-4 h-4 text-[#3D7A5A] shrink-0" />}
+            icon={<Timer strokeWidth={1.75} className="w-4 h-4 text-[#27583E]" />}
             normalizedValue={shutterNorm}
             onChangeNormalized={(n) => {
               const rawSec = fromLogNorm(1 - n, fastestShutter, 30);
@@ -177,30 +160,22 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
             }}
             helperTag={
               settings.shutterSeconds >= 0.25
-                ? 'Silky Motion'
+                ? 'Silky flow'
                 : settings.shutterSeconds <= 1 / 1000
-                ? 'Action Freeze'
+                ? 'Action freeze'
                 : 'Everyday'
             }
-            badge={
-              isHighlighted('shutter') ? (
-                <span className="px-1.5 py-0.2 rounded-full bg-[#3D7A5A] text-white text-[9.5px] font-semibold">
-                  Try
-                </span>
-              ) : undefined
-            }
             accent="sage"
-            leftLabel="30s (Trails)"
-            centerLabel={`Safe: ${formatShutter(telemetry.handheldSafeShutterSec)}`}
+            leftLabel="30s"
+            centerLabel={`Handheld safe ${formatShutter(telemetry.handheldSafeShutterSec)}`}
             rightLabel={formatShutter(fastestShutter)}
             highlighted={isHighlighted('shutter')}
           />
 
-          {/* ISO: Continuous 50 -> Native Max + Direct Integer Input */}
           <LiquidGlassSlider
-            label="ISO (Sensor Gain)"
+            label="ISO sensitivity"
             ariaLabel="ISO sensitivity continuous slider"
-            icon={<Gauge className="w-4 h-4 text-[#D97757] shrink-0" />}
+            icon={<Gauge strokeWidth={1.75} className="w-4 h-4 text-[#A34424]" />}
             normalizedValue={isoNorm}
             onChangeNormalized={(n) => {
               const raw = fromLogNorm(n, minIso, maxIso);
@@ -214,38 +189,35 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
             onCommitDirectInput={(raw) => {
               const num = Number(raw.replace(/^iso\s*/i, '').trim());
               if (Number.isFinite(num)) {
-                onUpdate({ iso: Math.max(minIso, Math.min(maxIso, Math.round(num <= 0 ? minIso : num))) });
+                onUpdate({
+                  iso: Math.max(minIso, Math.min(maxIso, Math.round(num <= 0 ? minIso : num))),
+                });
               }
             }}
             helperTag={
-              telemetry.noiseLevel < 0.25
-                ? 'Clean'
+              telemetry.isAtDualBaseIsoSweetSpot
+                ? 'Dual base sweet spot'
+                : telemetry.noiseLevel < 0.25
+                ? 'Clean shadows'
                 : telemetry.noiseLevel < 0.55
-                ? 'Light Grain'
-                : 'High Grain'
-            }
-            badge={
-              telemetry.isAtDualBaseIsoSweetSpot ? (
-                <span className="px-1.5 py-0.2 rounded-full bg-[#EEF6F1] text-[#2D6146] text-[9.5px] font-semibold">
-                  Base ISO
-                </span>
-              ) : undefined
+                ? 'Light grain'
+                : 'High grain'
             }
             accent="terracotta"
             leftLabel={`ISO ${minIso}`}
-            centerLabel={`Dual Base: ${camera.dualBaseIso[0]} / ${camera.dualBaseIso[1]}`}
+            centerLabel={`Base ${camera.dualBaseIso[0]} / ${camera.dualBaseIso[1]}`}
             rightLabel={`ISO ${maxIso.toLocaleString()}`}
             highlighted={isHighlighted('iso')}
           />
         </div>
 
-        {/* Continuous Optics Sliders: Focal Length + Focus Distance */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        {/* Section 2: Optics (Focal Length + Focus Distance) */}
+        <div className="py-1 grid grid-cols-1 sm:grid-cols-2 sm:gap-5 divide-y sm:divide-y-0 divide-[#F0ECE2]">
           <LiquidGlassSlider
             compact
-            label="Focal Length"
+            label="Focal length"
             ariaLabel="Focal length continuous slider"
-            icon={<Video className="w-3.5 h-3.5 text-[#D97757] shrink-0" />}
+            icon={<Video strokeWidth={1.75} className="w-4 h-4 text-[#A34424]" />}
             normalizedValue={focalNorm}
             onChangeNormalized={(n) => {
               const mm = Math.round(fromLogNorm(n, 10, 600));
@@ -269,9 +241,9 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
 
           <LiquidGlassSlider
             compact
-            label="Focus Distance"
+            label="Focus distance"
             ariaLabel="Focus distance continuous slider"
-            icon={<Focus className="w-3.5 h-3.5 text-[#3D7A5A] shrink-0" />}
+            icon={<Focus strokeWidth={1.75} className="w-4 h-4 text-[#27583E]" />}
             normalizedValue={focusNorm}
             onChangeNormalized={(n) => {
               const d = fromLogNorm(n, 0.3, 60);
@@ -293,33 +265,30 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
               }
             }}
             accent="sage"
-            leftLabel="0.3m Macro"
+            leftLabel="0.3m"
             centerLabel={`FOV ${telemetry.horizontalFovDeg}°`}
-            rightLabel="∞ Infinity"
+            rightLabel="∞"
             highlighted={isHighlighted('focus')}
           />
         </div>
 
-        {/* Autofocus Brain with Gliding Liquid Glass Segmented Mode Control */}
+        {/* Section 3: Autofocus & Sony Subject Recognition */}
         <div
-          className={`rounded-[20px] p-3 border transition-all space-y-2.5 liquid-glass-subcard ${
-            isHighlighted('af') ? 'ring-2 ring-[#D97757]/32 border-[#EABEA9]' : 'border-white/80'
+          className={`py-3.5 space-y-2.5 ${
+            isHighlighted('af') ? 'px-3 -mx-3 rounded-2xl bg-[#FCF1EB]/65' : ''
           }`}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#141413] flex items-center gap-1.5">
-              <ScanEye className="w-4 h-4 text-[#3D7A5A]" />
-              Autofocus & Sony AI
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ScanEye strokeWidth={1.75} className="w-4 h-4 text-[#27583E]" />
+              <span className="text-[13px] font-semibold text-[#1A1917]">Autofocus</span>
+            </div>
+            <span className="text-xs text-[#57554F]">
+              {camera.hasAIChip ? 'Dedicated Sony AI chip' : `${camera.afPoints} phase points`}
             </span>
-            {camera.hasAIChip && (
-              <span className="px-2 py-0.5 rounded-full bg-[#FDF3EE]/90 border border-[#F1D4C6] text-[#9E482B] text-[10px] font-semibold flex items-center gap-1">
-                <Cpu className="w-3 h-3" /> AI Chip
-              </span>
-            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10.5px] text-[#6F6D66] font-semibold w-11">Mode</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <LiquidGlassSegmented<AFMode>
               ariaLabel="Autofocus mode"
               value={settings.afMode}
@@ -330,6 +299,7 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
                 { value: 'MF', label: 'MF' },
               ]}
             />
+
             {settings.afMode === 'MF' && (
               <button
                 type="button"
@@ -337,71 +307,67 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
                   void hapticSelection();
                   onUpdate({ showFocusPeaking: !settings.showFocusPeaking });
                 }}
-                className={`ml-auto px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition cursor-pointer ios-press ${
+                className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer ios-press ${
                   settings.showFocusPeaking
-                    ? 'bg-[#3D7A5A] text-white shadow-xs'
-                    : 'liquid-glass-pill text-[#6F6D66]'
+                    ? 'bg-[#387354] text-white'
+                    : 'bg-[#F3F0E7] text-[#57554F] border border-[#E5E1D6]'
                 }`}
               >
-                Peaking {settings.showFocusPeaking ? 'ON' : 'OFF'}
+                Focus peaking: {settings.showFocusPeaking ? 'On' : 'Off'}
               </button>
             )}
           </div>
 
           {settings.afMode !== 'MF' && (
-            <>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10.5px] text-[#6F6D66] font-semibold w-11">Area</span>
-                {afAreas.map((area) => (
-                  <button
-                    key={area}
-                    type="button"
-                    onClick={() => {
-                      void hapticSelection();
-                      onUpdate({ afArea: area });
-                    }}
-                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition cursor-pointer ios-press ${
-                      settings.afArea === area
-                        ? 'bg-[#3D7A5A] text-white shadow-xs'
-                        : 'liquid-glass-pill text-[#5E5D59] hover:text-[#141413]'
-                    }`}
-                  >
-                    {area}
-                  </button>
-                ))}
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5">
+              <label className="flex flex-col gap-1">
+                <span className="text-xs text-[#57554F] font-medium">Focus area</span>
+                <select
+                  aria-label="Focus area"
+                  value={settings.afArea}
+                  onChange={(e) => {
+                    void hapticSelection();
+                    onUpdate({ afArea: e.target.value as AFArea });
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-[#F3F0E7] border border-[#E5E1D6] text-[13px] font-medium text-[#1A1917] focus:outline-none focus:border-[#D97757] cursor-pointer"
+                >
+                  {afAreas.map((area) => (
+                    <option key={area} value={area}>
+                      {area}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[10.5px] text-[#6F6D66] font-semibold w-11">Detect</span>
-                {subjectTypes.map((subj) => (
-                  <button
-                    key={subj}
-                    type="button"
-                    onClick={() => {
-                      void hapticSelection();
-                      onUpdate({ subjectDetect: subj });
-                    }}
-                    className={`px-2.5 py-1 rounded-full text-[10.5px] font-semibold transition cursor-pointer ios-press ${
-                      settings.subjectDetect === subj
-                        ? 'bg-[#D97757] text-white shadow-xs'
-                        : 'liquid-glass-pill text-[#5E5D59] hover:text-[#141413]'
-                    }`}
-                  >
-                    {subj}
-                  </button>
-                ))}
-              </div>
-            </>
+              <label className="flex flex-col gap-1">
+                <span className="text-xs text-[#57554F] font-medium">Subject detection</span>
+                <select
+                  aria-label="Subject detection"
+                  value={settings.subjectDetect}
+                  onChange={(e) => {
+                    void hapticSelection();
+                    onUpdate({ subjectDetect: e.target.value as SubjectDetect });
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-[#F3F0E7] border border-[#E5E1D6] text-[13px] font-medium text-[#1A1917] focus:outline-none focus:border-[#D97757] cursor-pointer"
+                >
+                  {subjectTypes.map((subj) => (
+                    <option key={subj} value={subj}>
+                      {subj === 'Off' ? 'Off (Standard)' : `${subj} Eye AF`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           )}
         </div>
 
-        {/* White Balance Continuous Spectrum Slider & Metering */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        {/* Section 4: White Balance & Metering */}
+        <div className="py-1 space-y-2">
           <LiquidGlassSlider
             compact
-            label="White Balance"
+            label="White balance"
             ariaLabel="White balance Kelvin continuous slider"
-            icon={<Sun className="w-3.5 h-3.5 text-[#D97757] shrink-0" />}
+            icon={<Sun strokeWidth={1.75} className="w-4 h-4 text-[#A34424]" />}
             normalizedValue={wbNorm}
             onChangeNormalized={(n) => {
               const k = Math.round((2000 + n * 8000) / 50) * 50;
@@ -417,99 +383,97 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
               }
             }}
             accent="spectrum"
-            leftLabel="2000K Cool"
-            centerLabel="5500K"
-            rightLabel="10000K Warm"
+            leftLabel="2000K cool"
+            centerLabel="5500K daylight"
+            rightLabel="10000K warm"
             highlighted={isHighlighted('wb')}
           />
 
           <div
-            className={`rounded-[20px] p-2.5 border transition-all liquid-glass-subcard flex flex-col justify-between ${
-              isHighlighted('metering') ? 'ring-2 ring-[#D97757]/32 border-[#EABEA9]' : 'border-white/80'
+            className={`pb-3 flex flex-wrap items-center justify-between gap-2 ${
+              isHighlighted('metering') ? 'px-3 -mx-3 py-2 rounded-2xl bg-[#FCF1EB]/65' : ''
             }`}
           >
-            <div className="text-[11.5px] font-bold text-[#141413] mb-1.5">Metering Mode</div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {meteringModes.map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  onClick={() => {
-                    void hapticSelection();
-                    onUpdate({ meteringMode: m });
-                  }}
-                  className={`py-1.5 px-2 rounded-full text-[10.5px] font-semibold transition cursor-pointer ios-press ${
-                    settings.meteringMode === m
-                      ? 'bg-[#141413] text-[#FAF9F5] shadow-xs'
-                      : 'liquid-glass-pill text-[#5E5D59] hover:text-[#141413]'
-                  }`}
-                >
-                  {m}
-                </button>
-              ))}
-            </div>
+            <span className="text-[13px] font-semibold text-[#1A1917]">Metering</span>
+            <LiquidGlassSegmented<MeteringMode>
+              ariaLabel="Metering mode"
+              value={settings.meteringMode}
+              onChange={(m) => onUpdate({ meteringMode: m })}
+              options={[
+                { value: 'Multi', label: 'Multi' },
+                { value: 'Center', label: 'Center' },
+                { value: 'Spot', label: 'Spot' },
+                { value: 'Highlight', label: 'Highlight' },
+              ]}
+            />
           </div>
         </div>
 
-        {/* Hardware & Field Extras with Gliding Liquid Glass Segmented Controls */}
+        {/* Section 5: Stabilization, ND Filter & Shutter Mechanism */}
         <div
-          className={`rounded-[20px] p-3 border transition-all space-y-2.5 liquid-glass-subcard ${
+          className={`py-3.5 space-y-3 ${
             isHighlighted('nd') || isHighlighted('tripod')
-              ? 'ring-2 ring-[#3D7A5A]/30 border-[#BBD9C7]'
-              : 'border-white/80'
+              ? 'px-3 -mx-3 rounded-2xl bg-[#ECF5F0]/70'
+              : ''
           }`}
         >
-          <div className="flex flex-wrap items-center gap-2 justify-between">
-            <button
-              type="button"
-              disabled={camera.ibisStops === 0}
-              onClick={() => {
-                void hapticSelection();
-                onUpdate({ ibisEnabled: !settings.ibisEnabled });
-              }}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition ios-press ${
-                camera.ibisStops === 0
-                  ? 'bg-[#EAE7DF]/70 text-[#A6A298] border border-white/60 cursor-not-allowed'
-                  : settings.ibisEnabled
-                  ? 'bg-[#3D7A5A] text-white cursor-pointer shadow-xs'
-                  : 'liquid-glass-pill text-[#5E5D59] cursor-pointer'
-              }`}
-            >
-              IBIS {camera.ibisStops > 0 ? (settings.ibisEnabled ? `ON (${camera.ibisStops}st)` : 'OFF') : 'N/A'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                void hapticSelection();
-                onUpdate({ tripodMounted: !settings.tripodMounted });
-              }}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition cursor-pointer ios-press ${
-                settings.tripodMounted
-                  ? 'bg-[#D97757] text-white shadow-xs'
-                  : 'liquid-glass-pill text-[#5E5D59]'
-              }`}
-            >
-              Tripod: {settings.tripodMounted ? 'Mounted' : 'Handheld'}
-            </button>
-
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[13px] font-semibold text-[#1A1917]">ND filter</span>
             <LiquidGlassSegmented<NDFilter>
               ariaLabel="ND filter strength"
               value={settings.ndFilterStops}
               onChange={(nd) => onUpdate({ ndFilterStops: nd })}
               options={[
                 { value: 0, label: 'No ND' },
-                { value: 3, label: 'ND8' },
-                { value: 6, label: 'ND64' },
+                { value: 3, label: 'ND8 (-3)' },
+                { value: 6, label: 'ND64 (-6)' },
               ]}
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-black/6">
-            <span className="text-[10.5px] font-semibold text-[#6F6D66]">Shutter Type</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[13px] font-semibold text-[#1A1917]">Support</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={camera.ibisStops === 0}
+                onClick={() => {
+                  void hapticSelection();
+                  onUpdate({ ibisEnabled: !settings.ibisEnabled });
+                }}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold ios-press ${
+                  camera.ibisStops === 0
+                    ? 'bg-[#F3F0E7] text-[#8E8A80] cursor-not-allowed'
+                    : settings.ibisEnabled
+                    ? 'bg-[#387354] text-white cursor-pointer'
+                    : 'bg-[#F3F0E7] text-[#57554F] border border-[#E5E1D6] cursor-pointer'
+                }`}
+              >
+                IBIS {camera.ibisStops > 0 ? (settings.ibisEnabled ? `On (${camera.ibisStops}st)` : 'Off') : 'None'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  void hapticSelection();
+                  onUpdate({ tripodMounted: !settings.tripodMounted });
+                }}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer ios-press ${
+                  settings.tripodMounted
+                    ? 'bg-[#D97757] text-white'
+                    : 'bg-[#F3F0E7] text-[#57554F] border border-[#E5E1D6]'
+                }`}
+              >
+                {settings.tripodMounted ? 'Tripod mounted' : 'Handheld'}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[13px] font-semibold text-[#1A1917]">Shutter type</span>
             {camera.hasGlobalShutter ? (
-              <span className="px-2.5 py-0.5 rounded-full bg-[#EEF6F1] text-[#2D6146] text-[10.5px] font-bold">
-                Global Shutter Active (0.0ms)
+              <span className="text-xs font-semibold text-[#27583E]">
+                Global shutter active (0.0ms)
               </span>
             ) : (
               <LiquidGlassSegmented<ShutterType>
@@ -519,7 +483,7 @@ export const CameraControlsPanel: React.FC<CameraControlsPanelProps> = ({
                 options={[
                   {
                     value: 'mechanical',
-                    label: camera.maxMechShutterDenom === 0 ? 'Mech (None)' : 'Mechanical',
+                    label: camera.maxMechShutterDenom === 0 ? 'None' : 'Mechanical',
                     disabled: camera.maxMechShutterDenom === 0,
                   },
                   { value: 'electronic', label: 'Electronic' },

@@ -82,32 +82,20 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
     highlightPart === part || highlightPart === 'overview' || highlightPart === 'triangle';
 
   return (
-    <div className="liquid-glass-card rounded-[24px] overflow-hidden">
-      <div className="px-4 py-2.5 bg-white/45 border-b border-white/75 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex h-2 w-2 rounded-full bg-[#D97757]" />
-          <span className="text-xs font-semibold tracking-wide uppercase text-[#141413]">
-            Inside Your {camera.shortName} · Optical Path
-          </span>
-        </div>
-        <div className="flex items-center gap-1.5 text-[11px] font-mono-tech">
-          <span className="px-2 py-0.5 rounded-full bg-[#FDF3EE] text-[#9E482B] font-medium">
-            {camera.sensorFormat} ({camera.cropFactor}×)
-          </span>
-          <span className="px-2 py-0.5 rounded-full bg-[#EEF6F1] text-[#2D6146] font-medium">
-            {settings.focalLengthMm}mm → {telemetry.effectiveFocalMm}mm eq
-          </span>
-          {camera.hasGlobalShutter && (
-            <span className="px-2 py-0.5 rounded-full bg-[#3D7A5A] text-white font-semibold">
-              Global Shutter
-            </span>
-          )}
+    <div className="surface-panel rounded-[24px] overflow-hidden">
+      <div className="px-5 py-3 border-b border-[#E5E1D6] flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-[14px] font-semibold text-[#1A1917]">
+          Inside your {camera.shortName}
+        </h2>
+        <div className="text-xs tabular-nums text-[#57554F]">
+          {camera.sensorFormat} ({camera.cropFactor}×) · {settings.focalLengthMm}mm ({telemetry.effectiveFocalMm}mm eq)
+          {camera.hasGlobalShutter ? ' · Global shutter' : ''}
         </div>
       </div>
 
-      <div className="p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+      <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
         {/* Side Cross-Section Optical Path SVG */}
-        <div className="lg:col-span-7 relative rounded-2xl bg-gradient-to-br from-[#FAF9F5] to-[#F3EFE6] border border-[#E6E3DA] p-2">
+        <div className="lg:col-span-7 relative rounded-2xl bg-[#F7F5EE] border border-[#E5E1D6] p-2">
           <svg viewBox="0 0 540 185" className="w-full h-auto block" role="img" aria-label="Camera optical path cutaway">
             <defs>
               <linearGradient id="claudeLightCone" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -360,21 +348,15 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
         </div>
 
         {/* Front-On 9-Blade Aperture Iris + Sensor Size Comparator */}
-        <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-          <div
-            className={`rounded-2xl p-2.5 border transition-all flex flex-col items-center justify-between ${
-              isHighlighted('aperture')
-                ? 'bg-[#FDF3EE] border-[#EABEA9] shadow-xs'
-                : 'bg-[#FAF9F5] border-[#E6E3DA]'
-            }`}
-          >
-            <div className="w-full flex items-center justify-between text-[11px] font-semibold text-[#141413]">
-              <span>Aperture Iris</span>
-              <span className="font-mono-tech text-[#B85636]">{formatAperture(settings.aperture)}</span>
+        <div className="lg:col-span-5 grid grid-cols-2 divide-x divide-[#EAE6DC] rounded-2xl bg-[#F7F5EE] border border-[#E5E1D6]">
+          <div className="p-3 flex flex-col items-center justify-between">
+            <div className="w-full flex items-center justify-between text-xs font-semibold text-[#1A1917]">
+              <span>Aperture iris</span>
+              <span className="tabular-nums text-[#A34424]">{formatAperture(settings.aperture)}</span>
             </div>
 
             <svg viewBox="0 0 112 112" className="w-24 h-24 my-1">
-              <circle cx="56" cy="56" r="47" fill="#141413" stroke="#D6D2C6" strokeWidth="2.5" />
+              <circle cx="56" cy="56" r="47" fill="#1A1917" stroke="#D5CFC1" strokeWidth="2.5" />
               <circle cx="56" cy="56" r={irisBlades.innerR + 2} fill="#FAF9F5" opacity={0.95} />
               <circle cx="56" cy="56" r={irisBlades.innerR * 0.72} fill="#D97757" opacity={0.28} />
               {irisBlades.blades.map((d, idx) => (
@@ -382,45 +364,39 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
                   key={idx}
                   d={d}
                   fill={idx % 2 === 0 ? '#262522' : '#32302C'}
-                  stroke="#5E5D59"
+                  stroke="#57554F"
                   strokeWidth="0.9"
                 />
               ))}
               <circle cx="56" cy="56" r="45" fill="none" stroke="#D97757" strokeWidth="1.6" opacity="0.55" />
             </svg>
 
-            <div className="text-[10.5px] text-center text-[#6F6D66] leading-tight">
+            <div className="text-xs text-center text-[#57554F] leading-tight">
               {settings.aperture <= 2.2
-                ? 'Wide Open · Creamy Bokeh'
+                ? 'Wide open · Bokeh'
                 : settings.aperture <= 5.6
-                ? 'Balanced · Sharp Subject'
-                : 'Stopped Down · Deep Focus'}
+                ? 'Balanced depth'
+                : 'Stopped down · Deep'}
             </div>
           </div>
 
-          <div
-            className={`rounded-2xl p-2.5 border transition-all flex flex-col items-center justify-between ${
-              isHighlighted('focal') || highlightPart === 'overview'
-                ? 'bg-[#EEF6F1] border-[#C5DFD0] shadow-xs'
-                : 'bg-[#FAF9F5] border-[#E6E3DA]'
-            }`}
-          >
-            <div className="w-full flex items-center justify-between text-[11px] font-semibold text-[#141413]">
-              <span>Sensor Box</span>
-              <span className="font-mono-tech text-[#3D7A5A]">{camera.megapixels}MP</span>
+          <div className="p-3 flex flex-col items-center justify-between">
+            <div className="w-full flex items-center justify-between text-xs font-semibold text-[#1A1917]">
+              <span>Sensor size</span>
+              <span className="tabular-nums text-[#27583E]">{camera.megapixels}MP</span>
             </div>
 
             <svg viewBox="0 0 120 90" className="w-28 h-24 my-0.5">
-              <circle cx="60" cy="45" r="41" fill="#F3EFE6" stroke="#D6CFC2" strokeWidth="1.2" strokeDasharray="3 3" />
+              <circle cx="60" cy="45" r="41" fill="#EFEBE1" stroke="#D5CFC1" strokeWidth="1.2" strokeDasharray="3 3" />
               <rect
                 x="24"
                 y="21"
                 width="72"
                 height="48"
                 rx="3"
-                fill={camera.sensorFormat === 'Full-Frame' ? '#3D7A5A' : '#FFFFFF'}
-                fillOpacity={camera.sensorFormat === 'Full-Frame' ? 0.2 : 0.72}
-                stroke={camera.sensorFormat === 'Full-Frame' ? '#3D7A5A' : '#9B968C'}
+                fill={camera.sensorFormat === 'Full-Frame' ? '#387354' : '#FFFFFF'}
+                fillOpacity={camera.sensorFormat === 'Full-Frame' ? 0.2 : 0.76}
+                stroke={camera.sensorFormat === 'Full-Frame' ? '#387354' : '#8E8A80'}
                 strokeWidth={camera.sensorFormat === 'Full-Frame' ? 2 : 1.2}
                 strokeDasharray={camera.sensorFormat === 'Full-Frame' ? undefined : '3 2'}
               />
@@ -432,10 +408,10 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
                 rx="2.5"
                 fill={camera.sensorFormat === 'APS-C' ? '#D97757' : 'none'}
                 fillOpacity={camera.sensorFormat === 'APS-C' ? 0.22 : 0}
-                stroke={camera.sensorFormat === 'APS-C' ? '#D97757' : '#D6D2C6'}
+                stroke={camera.sensorFormat === 'APS-C' ? '#D97757' : '#D5CFC1'}
                 strokeWidth={camera.sensorFormat === 'APS-C' ? 2.2 : 1}
               />
-              <text x="60" y="17" textAnchor="middle" fontSize="8" fill="#6F6D66" fontWeight="600">
+              <text x="60" y="17" textAnchor="middle" fontSize="8" fill="#57554F" fontWeight="600">
                 Full-Frame 1.0×
               </text>
               <text
@@ -444,18 +420,18 @@ export const CameraOpticalCutaway: React.FC<CameraOpticalCutawayProps> = ({
                 textAnchor="middle"
                 fontSize="9"
                 fontWeight="700"
-                fill={camera.sensorFormat === 'APS-C' ? '#9E482B' : '#2D6146'}
+                fill={camera.sensorFormat === 'APS-C' ? '#A34424' : '#27583E'}
               >
-                {camera.sensorFormat === 'APS-C' ? 'APS-C 1.5×' : 'ACTIVE FF'}
+                {camera.sensorFormat === 'APS-C' ? 'APS-C 1.5×' : 'Full-Frame'}
               </text>
-              <text x="60" y="83" textAnchor="middle" fontSize="8" fill="#6F6D66" className="font-mono-tech">
+              <text x="60" y="83" textAnchor="middle" fontSize="8" fill="#57554F" className="tabular-nums">
                 {camera.sensorWidthMm}×{camera.sensorHeightMm}mm
               </text>
             </svg>
 
-            <div className="text-[10.5px] text-center text-[#6F6D66] leading-tight">
+            <div className="text-xs text-center text-[#57554F] leading-tight">
               IBIS:{' '}
-              <span className="font-semibold text-[#3D7A5A]">
+              <span className="font-semibold text-[#27583E]">
                 {camera.ibisStops > 0 ? `${camera.ibisStops} stops` : 'None'}
               </span>
             </div>

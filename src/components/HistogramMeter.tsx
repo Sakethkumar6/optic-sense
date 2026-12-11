@@ -34,17 +34,13 @@ export const HistogramMeter: React.FC<HistogramMeterProps> = ({ histogram, telem
   const isModerate = Math.abs(telemetry.exposureDiffEV) > 0.7 && Math.abs(telemetry.exposureDiffEV) <= 1.6;
 
   return (
-    <div className="liquid-glass-card rounded-[24px] p-3.5 flex flex-col gap-3">
+    <div className="surface-panel rounded-[24px] p-4 flex flex-col gap-3.5">
       <div>
-        <div className="flex items-center justify-between mb-1.5">
-          <span className="text-xs font-semibold text-[#141413]">Live Light Meter</span>
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-[14px] font-semibold text-[#1A1917]">Exposure meter</h2>
           <span
-            className={`text-xs font-mono-tech font-bold px-2.5 py-0.5 rounded-full ${
-              isBalanced
-                ? 'bg-[#EEF6F1] text-[#2D6146]'
-                : isModerate
-                ? 'bg-[#FDF6EC] text-[#9A641A]'
-                : 'bg-[#FBF0EE] text-[#B94A3E]'
+            className={`text-[13px] tabular-nums font-semibold ${
+              isBalanced ? 'text-[#27583E]' : isModerate ? 'text-[#8C5914]' : 'text-[#B5453A]'
             }`}
           >
             {telemetry.exposureDiffEV > 0 ? '+' : ''}
@@ -52,55 +48,59 @@ export const HistogramMeter: React.FC<HistogramMeterProps> = ({ histogram, telem
           </span>
         </div>
 
-        <div className="relative h-7 rounded-xl bg-[#F3F1EA] border border-[#E6E3DA] px-2.5 flex items-center">
-          <div className="absolute left-[40%] right-[40%] top-1 bottom-1 rounded-md bg-[#3D7A5A]/18 border border-[#3D7A5A]/40" />
-          <div className="w-full flex justify-between text-[9.5px] font-mono-tech text-[#6F6D66] z-10 select-none">
+        <div className="relative h-7 rounded-xl bg-[#F3F0E7] border border-[#E5E1D6] px-2.5 flex items-center">
+          <div className="absolute left-[40%] right-[40%] top-1 bottom-1 rounded-md bg-[#387354]/18 border border-[#387354]/40" />
+          <div className="w-full flex justify-between text-[11px] tabular-nums text-[#57554F] z-10 select-none">
             <span>-3</span>
             <span>-2</span>
             <span>-1</span>
-            <span className="font-bold text-[#2D6146]">0</span>
+            <span className="font-bold text-[#27583E]">0</span>
             <span>+1</span>
             <span>+2</span>
             <span>+3</span>
           </div>
           <div
-            className="absolute top-0.5 bottom-0.5 w-1.5 rounded-full transition-all duration-150 z-20"
+            className="absolute top-0.5 bottom-0.5 w-1.5 rounded-full transition-[left,background-color] duration-150 z-20"
             style={{
               left: `calc(${meterPct}% - 3px)`,
-              backgroundColor: isBalanced ? '#3D7A5A' : isModerate ? '#B87D28' : '#B94A3E',
+              backgroundColor: isBalanced ? '#387354' : isModerate ? '#8C5914' : '#B5453A',
             }}
           />
         </div>
       </div>
 
       <div>
-        <div className="flex items-center justify-between mb-1">
-          <span className="text-[11px] font-semibold text-[#6F6D66]">Live Pixel Histogram</span>
-          <div className="flex items-center gap-2 text-[10px] font-mono-tech">
-            {telemetry.shadowClippingPct > 10 && (
-              <span className="text-[#B85636] font-semibold">Shadows Crushed</span>
-            )}
-            {telemetry.highlightClippingPct > 8 && (
-              <span className="text-[#B94A3E] font-semibold">Clip {telemetry.highlightClippingPct}%</span>
-            )}
-            {telemetry.shadowClippingPct <= 10 && telemetry.highlightClippingPct <= 8 && (
-              <span className="text-[#3D7A5A] font-medium">Clean Range</span>
-            )}
-          </div>
+        <div className="flex items-center justify-between mb-1.5">
+          <span className="text-xs font-medium text-[#57554F]">Pixel histogram</span>
+          <span
+            className={`text-xs font-semibold tabular-nums ${
+              telemetry.highlightClippingPct > 8
+                ? 'text-[#B5453A]'
+                : telemetry.shadowClippingPct > 10
+                ? 'text-[#A34424]'
+                : 'text-[#27583E]'
+            }`}
+          >
+            {telemetry.highlightClippingPct > 8
+              ? `Highlights clipped (${telemetry.highlightClippingPct}%)`
+              : telemetry.shadowClippingPct > 10
+              ? 'Shadows crushed'
+              : 'Clean tonal range'}
+          </span>
         </div>
 
         <div className="rounded-2xl bg-[#161513] p-2.5 border border-[#2C2A27]">
-          <svg viewBox="0 0 240 62" className="w-full h-14 block">
-            <line x1="60" y1="0" x2="60" y2="62" stroke="#36332F" strokeWidth="0.7" strokeDasharray="2 2" />
-            <line x1="120" y1="0" x2="120" y2="62" stroke="#4D4A44" strokeWidth="0.9" strokeDasharray="2 2" />
-            <line x1="180" y1="0" x2="180" y2="62" stroke="#36332F" strokeWidth="0.7" strokeDasharray="2 2" />
+          <svg viewBox="0 0 240 60" className="w-full h-14 block">
+            <line x1="60" y1="0" x2="60" y2="60" stroke="#36332F" strokeWidth="0.7" strokeDasharray="2 2" />
+            <line x1="120" y1="0" x2="120" y2="60" stroke="#4D4A44" strokeWidth="0.9" strokeDasharray="2 2" />
+            <line x1="180" y1="0" x2="180" y2="60" stroke="#36332F" strokeWidth="0.7" strokeDasharray="2 2" />
 
-            <path d={buildAreaPath(histogram.b, 240, 62)} fill="#8FA8C8" fillOpacity="0.32" />
-            <path d={buildAreaPath(histogram.g, 240, 62)} fill="#6BC094" fillOpacity="0.34" />
-            <path d={buildAreaPath(histogram.r, 240, 62)} fill="#D97757" fillOpacity="0.34" />
-            <path d={buildAreaPath(histogram.luma, 240, 62)} fill="#FAF9F5" fillOpacity="0.28" stroke="#FAF9F5" strokeWidth="1.2" />
+            <path d={buildAreaPath(histogram.b, 240, 60)} fill="#8FA8C8" fillOpacity="0.32" />
+            <path d={buildAreaPath(histogram.g, 240, 60)} fill="#6BC094" fillOpacity="0.34" />
+            <path d={buildAreaPath(histogram.r, 240, 60)} fill="#D97757" fillOpacity="0.34" />
+            <path d={buildAreaPath(histogram.luma, 240, 60)} fill="#FAF9F5" fillOpacity="0.28" stroke="#FAF9F5" strokeWidth="1.2" />
           </svg>
-          <div className="flex justify-between text-[9px] font-mono-tech text-[#A6A298] mt-1">
+          <div className="flex justify-between text-[11px] text-[#B8B4AA] mt-1">
             <span>Blacks</span>
             <span>Midtones</span>
             <span>Highlights</span>

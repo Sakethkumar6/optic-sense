@@ -31,10 +31,8 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Clapperboard,
   History,
   Sliders,
-  Sparkles,
   Trash2,
   Video,
   X,
@@ -631,7 +629,7 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
 
         {!nativeIOS && cameraSource === 'demo' && (
           <div
-            className="absolute inset-0 transition-all duration-500"
+            className="absolute inset-0 transition-transform duration-300"
             style={{
               background: `radial-gradient(circle at 52% 36%, ${activeDemo.bgGradient[1]}, ${activeDemo.bgGradient[0]} 52%, ${activeDemo.bgGradient[2]} 100%)`,
               transform: `scale(${1 + (zoom - 1) * 0.3})`,
@@ -657,7 +655,7 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
           {vision.faces.map((b, i) => (
             <div
               key={`face-${i}`}
-              className="absolute border-2 border-[#D97757] rounded-lg pointer-events-none transition-all duration-200"
+              className="absolute border-2 border-[#D97757] rounded-lg pointer-events-none transition-[left,top,width,height] duration-150"
               style={{
                 left: `${b.x * 100}%`,
                 top: `${b.y * 100}%`,
@@ -665,8 +663,8 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
                 height: `${b.h * 100}%`,
               }}
             >
-              <span className="absolute -top-4 left-0 px-1.5 py-0.2 rounded bg-[#D97757] text-[#FAF9F5] text-[9px] font-mono-tech font-semibold whitespace-nowrap">
-                FACE {i + 1}
+              <span className="absolute -top-4 left-0 px-1.5 py-0.2 rounded bg-[#D97757] text-[#FAF9F5] text-[10px] tabular-nums font-semibold whitespace-nowrap">
+                Face {i + 1}
               </span>
             </div>
           ))}
@@ -674,7 +672,7 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
           {vision.animals.map((a, i) => (
             <div
               key={`animal-${i}`}
-              className="absolute border-2 border-[#6BC094] rounded-lg pointer-events-none transition-all duration-200"
+              className="absolute border-2 border-[#6BC094] rounded-lg pointer-events-none transition-[left,top,width,height] duration-150"
               style={{
                 left: `${a.x * 100}%`,
                 top: `${a.y * 100}%`,
@@ -682,7 +680,7 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
                 height: `${a.h * 100}%`,
               }}
             >
-              <span className="absolute -top-4 left-0 px-1.5 py-0.2 rounded bg-[#3D7A5A] text-white text-[9px] font-mono-tech font-semibold uppercase">
+              <span className="absolute -top-4 left-0 px-1.5 py-0.2 rounded bg-[#387354] text-white text-[10px] tabular-nums font-semibold">
                 {a.label} {Math.round(a.confidence * 100)}%
               </span>
             </div>
@@ -816,11 +814,11 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
               className="w-16 h-16 shrink-0 aspect-square rounded-full border-[3.5px] border-[#FAF9F5]/95 p-1 flex items-center justify-center ios-press cursor-pointer shadow-[0_8px_24px_rgba(0,0,0,0.4)] bg-white/12 backdrop-blur-md"
             >
               {shootMode === 'photo' ? (
-                <span className="w-full h-full rounded-full bg-[#FAF9F5] block transition-transform" />
+                <span className="w-full h-full rounded-full bg-[#FAF9F5] block transition-transform duration-150" />
               ) : isRecording ? (
-                <span className="w-6 h-6 rounded-md bg-[#D97757] block transition-all" />
+                <span className="w-6 h-6 rounded-md bg-[#D97757] block transition-[width,height,border-radius] duration-200" />
               ) : (
-                <span className="w-full h-full rounded-full bg-[#D97757] block transition-all" />
+                <span className="w-full h-full rounded-full bg-[#D97757] block transition-[width,height,border-radius] duration-200" />
               )}
             </button>
 
@@ -910,149 +908,134 @@ export const LiveShootView: React.FC<LiveShootViewProps> = ({
         })}
       </div>
 
-      {/* REAL-TIME SONY CAMERA RECOMMENDATION CARD (Claude × iOS 26/27 Liquid Glass) */}
-      <section className="liquid-glass-card rounded-[26px] overflow-hidden">
-        <div className="px-4 py-3.5 bg-white/45 border-b border-white/75 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#FDF3EE] border border-[#F2D5C8] text-[#D97757] flex items-center justify-center shrink-0">
-              {shootMode === 'video' ? (
-                <Clapperboard className="w-4 h-4" />
-              ) : (
-                <Sparkles className="w-4 h-4" />
-              )}
-            </div>
-            <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#D97757]">
-                Recommended For Your {camera.name} · {shootMode === 'video' ? `${videoFps}p Video` : 'Stills'}
-              </div>
-              <h2 className="font-serif-display text-base sm:text-lg font-semibold text-[#141413] leading-snug">
-                {recommendation.proSummary}
-              </h2>
-            </div>
+      {/* REAL-TIME SONY CAMERA RECOMMENDATION PANEL (Clean Flat Surface, Zero Nested Cages) */}
+      <section className="surface-panel rounded-[24px] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E5E1D6] flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-0.5 max-w-2xl">
+            <h2 className="font-serif-display text-lg sm:text-xl font-semibold text-[#1A1917]">
+              {recommendation.proSummary}
+            </h2>
+            <p className="text-xs text-[#57554F]">
+              Tailored for {camera.name} · {shootMode === 'video' ? `${videoFps}p cinema video` : 'stills'} ·{' '}
+              {recommendation.subject.detail}
+            </p>
           </div>
 
           <button
             type="button"
             onClick={() => setDetailsExpanded((v) => !v)}
-            className="px-2.5 py-1 rounded-full bg-white border border-[#E6E3DA] text-[11px] font-semibold text-[#5E5D59] flex items-center gap-1 cursor-pointer"
+            className="px-3 py-1 rounded-full bg-[#F3F0E7] hover:bg-[#EAE5D9] text-xs font-semibold text-[#1A1917] inline-flex items-center gap-1 cursor-pointer ios-press shrink-0"
           >
             {detailsExpanded ? 'Compact' : 'Details'}
-            {detailsExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            {detailsExpanded ? (
+              <ChevronUp strokeWidth={1.75} className="w-3.5 h-3.5" />
+            ) : (
+              <ChevronDown strokeWidth={1.75} className="w-3.5 h-3.5" />
+            )}
           </button>
         </div>
 
-        {/* Instant Dial Tiles */}
-        <div className="p-4 space-y-3.5">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono-tech">
-            <div className="p-3 rounded-2xl bg-[#FDF3EE] border border-[#F2D5C8]">
-              <div className="text-[10px] font-sans font-semibold uppercase tracking-wider text-[#9A4E34]">
-                Aperture
-              </div>
-              <div className="text-lg font-bold text-[#141413] mt-0.5">
-                {formatAperture(recommendation.aperture)}
-              </div>
-              <div className="text-[10px] font-sans text-[#6F6D66] mt-0.5">
-                {recommendation.focalLengthMm}mm ({recommendation.effectiveFocalMm}mm eq)
-              </div>
+        {/* Clean 4-Column Dial Strip Separated by Crisp Hairlines */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EAE6DC] tabular-nums">
+          <div className="px-5 py-3.5">
+            <div className="text-xs font-medium text-[#57554F]">Aperture</div>
+            <div className="text-xl font-semibold text-[#A34424] mt-0.5">
+              {formatAperture(recommendation.aperture)}
             </div>
-
-            <div className="p-3 rounded-2xl bg-[#EEF6F1] border border-[#CBE3D4]">
-              <div className="text-[10px] font-sans font-semibold uppercase tracking-wider text-[#2D6146]">
-                {shootMode === 'video' ? '180° Shutter' : 'Shutter'}
-              </div>
-              <div className="text-lg font-bold text-[#141413] mt-0.5">
-                {formatShutter(recommendation.shutterSeconds)}
-              </div>
-              <div className="text-[10px] font-sans text-[#6F6D66] mt-0.5">
-                {recommendation.ndFilterStops > 0
-                  ? `ND${recommendation.ndFilterStops === 6 ? '64' : '8'} needed`
-                  : recommendation.tripodRecommended
-                  ? 'Tripod advised'
-                  : recommendation.ibisRecommended
-                  ? `IBIS ${camera.ibisStops}st ON`
-                  : 'Handheld'}
-              </div>
-            </div>
-
-            <div className="p-3 rounded-2xl bg-[#FAF9F5] border border-[#E6E3DA]">
-              <div className="text-[10px] font-sans font-semibold uppercase tracking-wider text-[#6F6D66]">
-                ISO · WB
-              </div>
-              <div className="text-lg font-bold text-[#141413] mt-0.5">
-                {recommendation.iso}
-              </div>
-              <div className="text-[10px] font-sans text-[#6F6D66] mt-0.5">
-                WB {recommendation.whiteBalanceK}K · {recommendation.meteringMode}
-              </div>
-            </div>
-
-            <div className="p-3 rounded-2xl bg-[#FAF9F5] border border-[#E6E3DA]">
-              <div className="text-[10px] font-sans font-semibold uppercase tracking-wider text-[#6F6D66]">
-                Autofocus
-              </div>
-              <div className="text-base font-bold text-[#141413] mt-0.5 truncate">
-                {recommendation.afMode} · {recommendation.afArea}
-              </div>
-              <div className="text-[10px] font-sans text-[#3D7A5A] font-semibold mt-0.5 truncate">
-                {recommendation.subjectDetect !== 'Off'
-                  ? `AI ${recommendation.subjectDetect}`
-                  : recommendation.afMode === 'MF'
-                  ? 'Focus Peaking → ∞'
-                  : 'Standard Lock'}
-              </div>
+            <div className="text-xs text-[#57554F] mt-0.5">
+              {recommendation.focalLengthMm}mm ({recommendation.effectiveFocalMm}mm eq)
             </div>
           </div>
 
-          {/* Expandable Delta Coaching Cards ("What To Change On Your Actual Camera") */}
-          {detailsExpanded && (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {recommendation.changesToMake.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className={`p-3 rounded-2xl border flex flex-col gap-1 ${
-                      item.priority === 'warn'
-                        ? 'bg-[#FDF6EC] border-[#EED9B7]'
-                        : item.priority === 'sage'
-                        ? 'bg-[#F2F8F4] border-[#D4E6DB]'
-                        : 'bg-[#FDF7F4] border-[#F2DDD4]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wide text-[#5E5D59]">
-                        {item.dial}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-white border border-black/8 font-mono-tech text-[11px] font-bold text-[#141413]">
-                        {item.value}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#262624] leading-snug">{item.reason}</p>
-                  </div>
-                ))}
-              </div>
+          <div className="px-5 py-3.5">
+            <div className="text-xs font-medium text-[#57554F]">
+              {shootMode === 'video' ? '180° shutter' : 'Shutter'}
+            </div>
+            <div className="text-xl font-semibold text-[#27583E] mt-0.5">
+              {formatShutter(recommendation.shutterSeconds)}
+            </div>
+            <div className="text-xs text-[#57554F] mt-0.5">
+              {recommendation.ndFilterStops > 0
+                ? `ND${recommendation.ndFilterStops === 6 ? '64' : '8'} filter needed`
+                : recommendation.tripodRecommended
+                ? 'Tripod advised'
+                : recommendation.ibisRecommended
+                ? `IBIS ${camera.ibisStops}-stop on`
+                : 'Handheld'}
+            </div>
+          </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-                <span className="text-[#5E5D59]">
-                  Profile: <strong className="text-[#141413]">{recommendation.pictureProfile}</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    void hapticLight();
-                    onSimulateInLab(
-                      recommendation.subject.suggestedScenarioId,
-                      recommendationToLabSettings(recommendation)
-                    );
-                  }}
-                  className="px-3.5 py-1.5 rounded-full bg-[#141413] hover:bg-[#2C2A27] text-[#FAF9F5] font-semibold text-xs flex items-center gap-1.5 cursor-pointer transition active:scale-96"
-                >
-                  <Sliders className="w-3.5 h-3.5 text-[#D97757]" />
-                  Open These Specs in Camera Lab
-                </button>
-              </div>
-            </>
-          )}
+          <div className="px-5 py-3.5">
+            <div className="text-xs font-medium text-[#57554F]">ISO & white balance</div>
+            <div className="text-xl font-semibold text-[#1A1917] mt-0.5">
+              ISO {recommendation.iso}
+            </div>
+            <div className="text-xs text-[#57554F] mt-0.5">
+              {recommendation.whiteBalanceK}K · {recommendation.meteringMode}
+            </div>
+          </div>
+
+          <div className="px-5 py-3.5">
+            <div className="text-xs font-medium text-[#57554F]">Autofocus</div>
+            <div className="text-lg font-semibold text-[#1A1917] mt-0.5 truncate">
+              {recommendation.afMode} · {recommendation.afArea}
+            </div>
+            <div className="text-xs text-[#27583E] font-medium mt-0.5 truncate">
+              {recommendation.subjectDetect !== 'Off'
+                ? `${recommendation.subjectDetect} Eye AF`
+                : recommendation.afMode === 'MF'
+                ? 'Focus peaking to ∞'
+                : 'Standard lock'}
+            </div>
+          </div>
         </div>
+
+        {/* Clean Hairline Coaching List */}
+        {detailsExpanded && (
+          <div className="px-5 py-4 border-t border-[#E5E1D6] bg-[#FAF9F5] space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+              {recommendation.changesToMake.map((item, idx) => (
+                <div key={idx} className="space-y-0.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[13px] font-semibold text-[#1A1917]">{item.dial}</span>
+                    <span
+                      className={`tabular-nums text-[13px] font-semibold ${
+                        item.priority === 'warn'
+                          ? 'text-[#8C5914]'
+                          : item.priority === 'sage'
+                          ? 'text-[#27583E]'
+                          : 'text-[#A34424]'
+                      }`}
+                    >
+                      {item.value}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#57554F] leading-relaxed">{item.reason}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-3 border-t border-[#E5E1D6] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-[#57554F]">
+                Profile: <strong className="text-[#1A1917]">{recommendation.pictureProfile}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  void hapticLight();
+                  onSimulateInLab(
+                    recommendation.subject.suggestedScenarioId,
+                    recommendationToLabSettings(recommendation)
+                  );
+                }}
+                className="px-4 py-2 rounded-full bg-[#1A1917] hover:bg-[#2F2D2A] text-[#F7F5EE] font-semibold text-[13px] inline-flex items-center gap-1.5 cursor-pointer ios-press"
+              >
+                <Sliders strokeWidth={1.75} className="w-3.5 h-3.5 text-[#D97757]" />
+                Open specs in Camera Lab
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* RECORDED LIVE SHOOT SESSION LOG BOTTOM SHEET */}
