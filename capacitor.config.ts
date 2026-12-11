@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   backgroundColor: '#FAF9F5',
   ios: {
     contentInset: 'never',
-    scrollEnabled: false,
+    scrollEnabled: true,
     backgroundColor: '#FAF9F5',
     preferredContentMode: 'mobile',
   },

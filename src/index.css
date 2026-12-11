@@ -85,7 +85,8 @@
     font-size: 16px;
     line-height: 1.5;
     -webkit-tap-highlight-color: transparent;
-    overscroll-behavior-y: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     transition: background-color 220ms var(--ease-out), color 200ms var(--ease-out);
   }
 
@@ -119,7 +120,6 @@
     radial-gradient(ellipse 56% 52% at 86% 62%, rgba(22, 160, 152, 0.22) 0%, transparent 60%),
     radial-gradient(ellipse 58% 48% at 14% 78%, rgba(42, 166, 114, 0.22) 0%, transparent 60%),
     radial-gradient(ellipse 66% 50% at 50% 44%, rgba(244, 178, 78, 0.2) 0%, transparent 64%);
-  background-attachment: fixed;
 }
 
 html[data-theme='dark'] .app-canvas {

@@ -190,7 +190,7 @@ export const LiquidGlassSlider: React.FC<LiquidGlassSliderProps> = ({
       </div>
 
       {/* Continuous iOS 27 Liquid Glass Glide Track & Stretchy Droplet Thumb */}
-      <div className="relative h-7 flex items-center select-none touch-none">
+      <div className="relative h-7 flex items-center select-none touch-pan-y">
         <div
           className={`relative w-full rounded-full overflow-hidden transition-[height] duration-150 ${
             dragging ? 'h-2.5' : 'h-2'
